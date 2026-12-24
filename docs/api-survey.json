@@ -1,0 +1,136 @@
+{
+    "checked_at_utc":  "2026-12-23T15:02:36.6645206Z",
+    "origin_header":  "http://localhost:8080",
+    "scope":  "GET list and one detail JSON per provider; CORS response headers inspected; no browser playback, video/subtitle fetch, Google ranking or rights verification",
+    "providers":  [
+                      {
+                          "name":  "PhimAPI",
+                          "url":  "https://phimapi.com/danh-sach/phim-moi-cap-nhat?page=1",
+                          "status":  200,
+                          "content_type":  "application/json",
+                          "allow_origin":  "*",
+                          "root_fields":  [
+                                              "status",
+                                              "msg",
+                                              "items",
+                                              "pagination"
+                                          ],
+                          "item_count":  24,
+                          "sample_fields":  [
+                                                "tmdb",
+                                                "imdb",
+                                                "modified",
+                                                "_id",
+                                                "name",
+                                                "slug",
+                                                "origin_name",
+                                                "poster_url",
+                                                "thumb_url",
+                                                "year"
+                                            ],
+                          "detail_url":  "https://phimapi.com/phim/hanh-tinh-cat-phan-ba",
+                          "detail_status":  200,
+                          "detail_allow_origin":  "*",
+                          "detail_fields":  [
+                                                "status",
+                                                "msg",
+                                                "movie",
+                                                "episodes"
+                                            ],
+                          "playback_fields":  [
+                                                  "server_name",
+                                                  "is_ai",
+                                                  "server_data",
+                                                  "name",
+                                                  "slug",
+                                                  "filename",
+                                                  "link_embed",
+                                                  "link_m3u8"
+                                              ],
+                          "subtitle_fields":  [
+
+                                              ],
+                          "error":  null
+                      },
+                      {
+                          "name":  "OPhim",
+                          "url":  "https://ophim1.com/danh-sach/phim-moi-cap-nhat?page=1",
+                          "status":  404,
+                          "content_type":  "text/html",
+                          "allow_origin":  null,
+                          "root_fields":  [
+
+                                          ],
+                          "item_count":  0,
+                          "sample_fields":  [
+
+                                            ],
+                          "detail_url":  null,
+                          "detail_status":  null,
+                          "detail_allow_origin":  null,
+                          "detail_fields":  [
+
+                                            ],
+                          "playback_fields":  [
+
+                                              ],
+                          "subtitle_fields":  [
+
+                                              ],
+                          "error":  "Invalid JSON primitive: ."
+                      },
+                      {
+                          "name":  "NguonC",
+                          "url":  "https://phim.nguonc.com/api/films/phim-moi-cap-nhat?page=1",
+                          "status":  200,
+                          "content_type":  "application/json",
+                          "allow_origin":  "*",
+                          "root_fields":  [
+                                              "status",
+                                              "paginate",
+                                              "items"
+                                          ],
+                          "item_count":  10,
+                          "sample_fields":  [
+                                                "name",
+                                                "original_name",
+                                                "slug",
+                                                "year",
+                                                "description",
+                                                "total_episodes",
+                                                "current_episode",
+                                                "time",
+                                                "quality",
+                                                "language",
+                                                "director",
+                                                "casts",
+                                                "tmdb",
+                                                "imdb",
+                                                "thumb_url",
+                                                "thumb_url_webp",
+                                                "poster_url",
+                                                "poster_url_webp",
+                                                "created",
+                                                "modified"
+                                            ],
+                          "detail_url":  "https://phim.nguonc.com/api/film/tham-tu-da-chet-phan-2",
+                          "detail_status":  200,
+                          "detail_allow_origin":  "*",
+                          "detail_fields":  [
+                                                "status",
+                                                "movie"
+                                            ],
+                          "playback_fields":  [
+                                                  "server_name",
+                                                  "items",
+                                                  "name",
+                                                  "slug",
+                                                  "embed"
+                                              ],
+                          "subtitle_fields":  [
+
+                                              ],
+                          "error":  null
+                      }
+                  ]
+}

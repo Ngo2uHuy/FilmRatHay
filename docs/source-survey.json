@@ -1,0 +1,197 @@
+{
+    "checked_at_utc":  "2026-12-23T14:58:10.3859513Z",
+    "scope":  "Public HTML/status/title checks only; playback, API and embedding availability unverified",
+    "google_status":  "HTTP 200 enablejs interstitial; no SERP rankings collected",
+    "alternative_search_status":  "Bing results irrelevant; DuckDuckGo challenge; both excluded",
+    "sources":  [
+                    {
+                        "name":  "Netflix",
+                        "requested_url":  "https://www.netflix.com/",
+                        "origin":  "user_provided",
+                        "status":  null,
+                        "final_url":  null,
+                        "title":  null,
+                        "error":  "A task was canceled."
+                    },
+                    {
+                        "name":  "VieON",
+                        "requested_url":  "https://vieon.vn/",
+                        "origin":  "user_provided",
+                        "status":  200,
+                        "final_url":  "https://vieon.vn/",
+                        "title":  "Phim mới, Show đỉnh độc quyền, Truyền hình Online | VieON",
+                        "error":  null
+                    },
+                    {
+                        "name":  "FPT Play",
+                        "requested_url":  "https://fptplay.vn/",
+                        "origin":  "user_provided",
+                        "status":  200,
+                        "final_url":  "https://fptplay.vn/",
+                        "title":  "FPT Play: Xem Không Giới Hạn Phim, Show, Anime, TV, Thể Thao",
+                        "error":  null
+                    },
+                    {
+                        "name":  "Galaxy Play",
+                        "requested_url":  "https://galaxyplay.vn/",
+                        "origin":  "user_provided",
+                        "status":  200,
+                        "final_url":  "https://galaxyplay.vn/",
+                        "title":  "Galaxy Play - Phim hay, Xem ngay!",
+                        "error":  null
+                    },
+                    {
+                        "name":  "TV360",
+                        "requested_url":  "https://tv360.vn/",
+                        "origin":  "user_provided",
+                        "status":  200,
+                        "final_url":  "https://tv360.vn/",
+                        "title":  "",
+                        "error":  null
+                    },
+                    {
+                        "name":  "YouTube",
+                        "requested_url":  "https://www.youtube.com/",
+                        "origin":  "user_provided",
+                        "status":  200,
+                        "final_url":  "https://www.youtube.com/",
+                        "title":  "YouTube",
+                        "error":  null
+                    },
+                    {
+                        "name":  "iQIYI",
+                        "requested_url":  "https://www.iq.com/",
+                        "origin":  "user_provided",
+                        "status":  200,
+                        "final_url":  "https://www.iq.com/",
+                        "title":  "iQIYI - Watch Asian dramas shows movies animes Free online - Streaming Korean drama, Chinese drama, Thai drama, with subtitles and dubbing – iQIYI | iQ.com",
+                        "error":  null
+                    },
+                    {
+                        "name":  "WeTV",
+                        "requested_url":  "https://wetv.vip/",
+                        "origin":  "user_provided",
+                        "status":  200,
+                        "final_url":  "https://wetv.vip/en?__cv=2",
+                        "title":  "Watch Chinese, Korean, Japanese \u0026 Thai Dramas with Subtitles | WeTV",
+                        "error":  null
+                    },
+                    {
+                        "name":  "Viki",
+                        "requested_url":  "https://www.viki.com/",
+                        "origin":  "user_provided",
+                        "status":  200,
+                        "final_url":  "https://www.viki.com/",
+                        "title":  "Watch K-Dramas, Korean Shows \u0026 Chinese Dramas | Rakuten Viki",
+                        "error":  null
+                    },
+                    {
+                        "name":  "Disney+",
+                        "requested_url":  "https://www.disneyplus.com/",
+                        "origin":  "user_provided",
+                        "status":  200,
+                        "final_url":  "https://www.disneyplus.com/welcome/unavailable",
+                        "title":  "Sorry, Disney+ is not available in your region.",
+                        "error":  null
+                    },
+                    {
+                        "name":  "HBO Max",
+                        "requested_url":  "https://www.hbomax.com/",
+                        "origin":  "user_provided",
+                        "status":  200,
+                        "final_url":  "https://www.hbomax.com/",
+                        "title":  "HBO Max | Stream Series and Movies",
+                        "error":  null
+                    },
+                    {
+                        "name":  "Prime Video",
+                        "requested_url":  "https://www.primevideo.com/",
+                        "origin":  "user_provided",
+                        "status":  200,
+                        "final_url":  "https://www.primevideo.com/servicerestricted",
+                        "title":  "Prime Video",
+                        "error":  null
+                    },
+                    {
+                        "name":  "Apple TV",
+                        "requested_url":  "https://tv.apple.com/",
+                        "origin":  "user_provided",
+                        "status":  200,
+                        "final_url":  "https://tv.apple.com/",
+                        "title":  "‎Browse Apple TV Shows and Movies",
+                        "error":  null
+                    },
+                    {
+                        "name":  "VTV Go",
+                        "requested_url":  "https://vtvgo.vn/",
+                        "origin":  "user_provided",
+                        "status":  200,
+                        "final_url":  "https://vtvgo.vn/",
+                        "title":  "VTVgo - Nền tảng truyền hình số quốc gia",
+                        "error":  null
+                    },
+                    {
+                        "name":  "MyTV",
+                        "requested_url":  "https://mytv.com.vn/",
+                        "origin":  "user_provided",
+                        "status":  200,
+                        "final_url":  "https://mytv.com.vn/",
+                        "title":  "MyTV | Xem phim HD, truyền hình trực tuyến hàng đầu Việt Nam",
+                        "error":  null
+                    },
+                    {
+                        "name":  "SCTV",
+                        "requested_url":  "https://www.sctv.com.vn/",
+                        "origin":  "user_provided",
+                        "status":  200,
+                        "final_url":  "https://www.sctv.com.vn/",
+                        "title":  "SCTV - Nhà cung cấp dịch vụ truyền thông và viễn thông hàng đầu | SCTV",
+                        "error":  null
+                    },
+                    {
+                        "name":  "Pluto TV",
+                        "requested_url":  "https://pluto.tv/",
+                        "origin":  "user_provided",
+                        "status":  200,
+                        "final_url":  "https://pluto.tv/intl/",
+                        "title":  "",
+                        "error":  null
+                    },
+                    {
+                        "name":  "Tubi",
+                        "requested_url":  "https://tubitv.com/",
+                        "origin":  "user_provided",
+                        "status":  200,
+                        "final_url":  "https://gdpr.tubi.tv/",
+                        "title":  "Tubi is the largest free movie and TV streaming service in the US. We are not available in Europe due to changes in EU laws.",
+                        "error":  null
+                    },
+                    {
+                        "name":  "Plex",
+                        "requested_url":  "https://www.plex.tv/",
+                        "origin":  "user_provided",
+                        "status":  200,
+                        "final_url":  "https://watch.plex.tv/",
+                        "title":  "Watch Movies and TV Shows Free Online - Plex",
+                        "error":  null
+                    },
+                    {
+                        "name":  "Kanopy",
+                        "requested_url":  "https://www.kanopy.com/",
+                        "origin":  "user_provided",
+                        "status":  200,
+                        "final_url":  "https://www.kanopy.com/",
+                        "title":  "",
+                        "error":  null
+                    },
+                    {
+                        "name":  "MotChill example",
+                        "requested_url":  "https://motchillxu.cc/phim/tham-tu-lung-danh-conan-13-truy-lung-to-chuc-ao-den",
+                        "origin":  "user_provided",
+                        "status":  200,
+                        "final_url":  "https://motchillxu.cc/phim/tham-tu-lung-danh-conan-13-truy-lung-to-chuc-ao-den",
+                        "title":  "Phim Thám Tử Lừng Danh Conan 13: Truy Lùng Tổ Chức Áo Đen - (Detective Conan: The Raven Chaser) - Motchill",
+                        "error":  null
+                    }
+                ]
+}

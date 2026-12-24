@@ -1,0 +1,26 @@
+{
+  "checked_at_utc": "2026-12-23T17:38:18.745Z",
+  "movie": {
+    "pass": true,
+    "current_time": 0.128704,
+    "width": 1920,
+    "height": 1080,
+    "media_host": "",
+    "scope": "Live API source, muted playback observed briefly; no full movie downloaded"
+  },
+  "football": {
+    "embed_host": "streamer.st",
+    "sandboxed": false,
+    "pass": false,
+    "error": "expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false\n\nCall Log:\n- Timeout 20000ms exceeded while waiting on the predicate",
+    "scope": "External provider iframe availability at observation time; only the approved player exception may run without sandbox.",
+    "frames": [
+      {
+        "host": "streamer.st",
+        "title": "",
+        "text": "Remove sandbox attributes on the iframe tag\n(Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.8219.4 Safari/537.36)",
+        "buttons": []
+      }
+    ]
+  }
+}

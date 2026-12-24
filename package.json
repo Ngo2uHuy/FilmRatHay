@@ -1,0 +1,18 @@
+{
+  "name": "filmrathay-tooling",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/trunk.mjs serve",
+    "build": "node scripts/trunk.mjs build --release",
+    "preview": "node scripts/serve.mjs",
+    "test:e2e": "playwright test",
+    "check:budget": "node scripts/budget.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "mqtt": "5.18.1",
+    "shaka-player": "5.4.0"
+  }
+}

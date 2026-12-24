@@ -1,0 +1,39 @@
+{
+    "checked_at_utc":  "2026-12-23T15:03:22.5974104Z",
+    "origin_header":  "http://localhost:8080",
+    "scope":  "OPhim versioned list endpoints only; no browser playback test",
+    "endpoints":  [
+                      {
+                          "url":  "https://ophim1.com/v1/api/home",
+                          "status":  404,
+                          "allow_origin":  null,
+                          "root_fields":  [
+
+                                          ],
+                          "data_fields":  [
+
+                                          ],
+                          "item_count":  0,
+                          "sample_fields":  [
+
+                                            ],
+                          "error":  "The remote server returned an error: (404) Not Found."
+                      },
+                      {
+                          "url":  "https://ophim1.com/v1/api/danh-sach/phim-moi-cap-nhat?page=1",
+                          "status":  404,
+                          "allow_origin":  null,
+                          "root_fields":  [
+
+                                          ],
+                          "data_fields":  [
+
+                                          ],
+                          "item_count":  0,
+                          "sample_fields":  [
+
+                                            ],
+                          "error":  "The remote server returned an error: (404) Not Found."
+                      }
+                  ]
+}

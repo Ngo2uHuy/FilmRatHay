@@ -1,0 +1,833 @@
+{
+    "checked_at_utc":  "2026-12-23T15:50:42.7373251Z",
+    "origin_header":  "http://localhost:8080",
+    "scope":  "Published public API feed schema and CORS headers only; playback not verified",
+    "feeds":  [
+                  {
+                      "url":  "https://strmfree.pk/api/v1/streams?category=soccer",
+                      "status":  200,
+                      "cors":  "*",
+                      "fields":  [
+                                     "count",
+                                     "streams"
+                                 ],
+                      "count":  0,
+                      "sample":  {
+                                     "count":  0,
+                                     "streams":  [
+
+                                                 ]
+                                 },
+                      "error":  null
+                  },
+                  {
+                      "url":  "https://api.ppv.st/api/streams",
+                      "status":  200,
+                      "cors":  "*",
+                      "fields":  [
+                                     "success",
+                                     "timestamp",
+                                     "READ_ME",
+                                     "performance",
+                                     "streams"
+                                 ],
+                      "count":  12,
+                      "sample":  {
+                                     "category":  "American Football",
+                                     "id":  26,
+                                     "always_live":  false,
+                                     "streams":  [
+                                                     {
+                                                         "id":  18172,
+                                                         "name":  "NFL Network",
+                                                         "tag":  "24/7 channel",
+                                                         "source_tag":  "HD | NFL Network (ESPN)",
+                                                         "poster":  "https://static.ppvservices.st/assets/thumb/5ed7ea60fe8e3842203b0741187f0fd7-thumbnail.jpg",
+                                                         "blurhash":  "L6AA,*of00t700ayxuRk00WB~Vf6",
+                                                         "colors":  [
+                                                                        "#01326a",
+                                                                        "#01326a"
+                                                                    ],
+                                                         "uri_name":  "nfl-network",
+                                                         "starts_at":  0,
+                                                         "ends_at":  0,
+                                                         "always_live":  1,
+                                                         "locale":  "en",
+                                                         "category_name":  "American Football",
+                                                         "iframe":  "https://streamer.st/embed/nfl-network",
+                                                         "substreams":  [
+                                                                            {
+                                                                                "id":  1018172,
+                                                                                "name":  "NFL Network",
+                                                                                "tag":  "24/7 channel",
+                                                                                "uri_name":  "nfl-network_540p",
+                                                                                "source_tag":  "SD | NFL Network (ESPN)",
+                                                                                "locale":  "en",
+                                                                                "iframe":  "https://streamer.st/embed/nfl-network_540p"
+                                                                            }
+                                                                        ],
+                                                         "viewers":  "5"
+                                                     },
+                                                     {
+                                                         "id":  34059,
+                                                         "name":  "Houston Texans at Philadelphia Eagles",
+                                                         "tag":  "NFL",
+                                                         "source_tag":  "HD | Prime Video",
+                                                         "poster":  "https://static.ppvservices.st/assets/thumb/a5363ebbe1a25308a1f95ec9dca88215-thumbnail.jpg",
+                                                         "blurhash":  "L26[N_.n0KCQozRjt7of00L1~W:Q",
+                                                         "colors":  [
+                                                                        "#03202f",
+                                                                        "#004c54"
+                                                                    ],
+                                                         "uri_name":  "nfl/2026-12-24/hou-phi",
+                                                         "starts_at":  1798161300,
+                                                         "ends_at":  1798175700,
+                                                         "always_live":  0,
+                                                         "locale":  "en",
+                                                         "category_name":  "American Football",
+                                                         "iframe":  "https://streamer.st/embed/nfl/2026-12-24/hou-phi",
+                                                         "substreams":  [
+                                                                            {
+                                                                                "id":  1034059,
+                                                                                "name":  "Houston Texans at Philadelphia Eagles",
+                                                                                "tag":  "NFL",
+                                                                                "uri_name":  "nfl/2026-12-24/hou-phi_540p",
+                                                                                "source_tag":  "SD | Prime Video",
+                                                                                "locale":  "en",
+                                                                                "iframe":  "https://streamer.st/embed/nfl/2026-12-24/hou-phi_540p"
+                                                                            }
+                                                                        ],
+                                                         "viewers":  "0"
+                                                     },
+                                                     {
+                                                         "id":  34062,
+                                                         "name":  "Green Bay Packers at Chicago Bears",
+                                                         "tag":  "NFL",
+                                                         "source_tag":  "HD | Netflix",
+                                                         "poster":  "https://static.ppvservices.st/assets/thumb/6174456b9262fee565c651f1b6907e8b-thumbnail.jpg",
+                                                         "blurhash":  "L58zZAUZITv2w{Nbj[so00Z3%MYP",
+                                                         "colors":  [
+                                                                        "#203731",
+                                                                        "#0b162a"
+                                                                    ],
+                                                         "uri_name":  "nfl/2026-12-25/gb-chi",
+                                                         "starts_at":  1798221600,
+                                                         "ends_at":  1798236000,
+                                                         "always_live":  0,
+                                                         "locale":  "en",
+                                                         "category_name":  "American Football",
+                                                         "iframe":  "https://streamer.st/embed/nfl/2026-12-25/gb-chi",
+                                                         "substreams":  [
+                                                                            {
+                                                                                "id":  1034062,
+                                                                                "name":  "Green Bay Packers at Chicago Bears",
+                                                                                "tag":  "NFL",
+                                                                                "uri_name":  "nfl/2026-12-25/gb-chi_540p",
+                                                                                "source_tag":  "SD | Netflix",
+                                                                                "locale":  "en",
+                                                                                "iframe":  "https://streamer.st/embed/nfl/2026-12-25/gb-chi_540p"
+                                                                            }
+                                                                        ],
+                                                         "viewers":  "0"
+                                                     },
+                                                     {
+                                                         "id":  34064,
+                                                         "name":  "Buffalo Bills at Denver Broncos",
+                                                         "tag":  "NFL",
+                                                         "source_tag":  "HD | Netflix",
+                                                         "poster":  "https://static.ppvservices.st/assets/thumb/9d4069f133093f989fdc89cecd7afb6b-thumbnail.jpg",
+                                                         "blurhash":  "LCE,v-1A:.-6n*a}jZay0J}STIV[",
+                                                         "colors":  [
+                                                                        "#00338d",
+                                                                        "#fb4f14"
+                                                                    ],
+                                                         "uri_name":  "nfl/2026-12-25/buf-den",
+                                                         "starts_at":  1798234200,
+                                                         "ends_at":  1798248600,
+                                                         "always_live":  0,
+                                                         "locale":  "en",
+                                                         "category_name":  "American Football",
+                                                         "iframe":  "https://streamer.st/embed/nfl/2026-12-25/buf-den",
+                                                         "substreams":  [
+                                                                            {
+                                                                                "id":  1034064,
+                                                                                "name":  "Buffalo Bills at Denver Broncos",
+                                                                                "tag":  "NFL",
+                                                                                "uri_name":  "nfl/2026-12-25/buf-den_540p",
+                                                                                "source_tag":  "SD | Netflix",
+                                                                                "locale":  "en",
+                                                                                "iframe":  "https://streamer.st/embed/nfl/2026-12-25/buf-den_540p"
+                                                                            }
+                                                                        ],
+                                                         "viewers":  "0"
+                                                     },
+                                                     {
+                                                         "id":  34066,
+                                                         "name":  "Los Angeles Rams at Seattle Seahawks",
+                                                         "tag":  "NFL",
+                                                         "source_tag":  "HD | Fox",
+                                                         "poster":  "https://static.ppvservices.st/assets/thumb/52855220e664739559ff86b38c86a8ba-thumbnail.jpg",
+                                                         "blurhash":  "LF9R%iUtS1Inj[j[ayaf00OPt7%L",
+                                                         "colors":  [
+                                                                        "#003594",
+                                                                        "#69be28"
+                                                                    ],
+                                                         "uri_name":  "nfl/2026-12-25/lar-sea",
+                                                         "starts_at":  1798247700,
+                                                         "ends_at":  1798262100,
+                                                         "always_live":  0,
+                                                         "locale":  "en",
+                                                         "category_name":  "American Football",
+                                                         "iframe":  "https://streamer.st/embed/nfl/2026-12-25/lar-sea",
+                                                         "substreams":  [
+                                                                            {
+                                                                                "id":  1034066,
+                                                                                "name":  "Los Angeles Rams at Seattle Seahawks",
+                                                                                "tag":  "NFL",
+                                                                                "uri_name":  "nfl/2026-12-25/lar-sea_540p",
+                                                                                "source_tag":  "SD | Fox",
+                                                                                "locale":  "en",
+                                                                                "iframe":  "https://streamer.st/embed/nfl/2026-12-25/lar-sea_540p"
+                                                                            }
+                                                                        ],
+                                                         "viewers":  "0"
+                                                     },
+                                                     {
+                                                         "id":  34067,
+                                                         "name":  "Cincinnati Bengals at Indianapolis Colts",
+                                                         "tag":  "NFL",
+                                                         "source_tag":  "HD | NFL Network",
+                                                         "poster":  "https://static.ppvservices.st/assets/thumb/0babe233c8536c70803062833677435e-thumbnail.jpg",
+                                                         "blurhash":  "LfEmzt}9wJS4a|a|jtjt9tJAbbj[",
+                                                         "colors":  [
+                                                                        "#fb4f14",
+                                                                        "#002c5f"
+                                                                    ],
+                                                         "uri_name":  "nfl/2026-12-26/cin-ind",
+                                                         "starts_at":  1798320600,
+                                                         "ends_at":  1798335000,
+                                                         "always_live":  0,
+                                                         "locale":  "en",
+                                                         "category_name":  "American Football",
+                                                         "iframe":  "https://streamer.st/embed/nfl/2026-12-26/cin-ind",
+                                                         "substreams":  [
+                                                                            {
+                                                                                "id":  1034067,
+                                                                                "name":  "Cincinnati Bengals at Indianapolis Colts",
+                                                                                "tag":  "NFL",
+                                                                                "uri_name":  "nfl/2026-12-26/cin-ind_540p",
+                                                                                "source_tag":  "SD | NFL Network",
+                                                                                "locale":  "en",
+                                                                                "iframe":  "https://streamer.st/embed/nfl/2026-12-26/cin-ind_540p"
+                                                                            }
+                                                                        ],
+                                                         "viewers":  "0"
+                                                     },
+                                                     {
+                                                         "id":  34068,
+                                                         "name":  "Washington Commanders at Minnesota Vikings",
+                                                         "tag":  "NFL",
+                                                         "source_tag":  "HD | NFL Network",
+                                                         "poster":  "https://static.ppvservices.st/assets/thumb/c138df6b2f82e5dd9286a1e260398422-thumbnail.jpg",
+                                                         "blurhash":  "L39$tuqsDkpdt7jEfRkD00pf-;VY",
+                                                         "colors":  [
+                                                                        "#5a1414",
+                                                                        "#4f2683"
+                                                                    ],
+                                                         "uri_name":  "nfl/2026-12-26/wsh-min",
+                                                         "starts_at":  1798333200,
+                                                         "ends_at":  1798347600,
+                                                         "always_live":  0,
+                                                         "locale":  "en",
+                                                         "category_name":  "American Football",
+                                                         "iframe":  "https://streamer.st/embed/nfl/2026-12-26/wsh-min",
+                                                         "substreams":  [
+                                                                            {
+                                                                                "id":  1034068,
+                                                                                "name":  "Washington Commanders at Minnesota Vikings",
+                                                                                "tag":  "NFL",
+                                                                                "uri_name":  "nfl/2026-12-26/wsh-min_540p",
+                                                                                "source_tag":  "SD | NFL Network",
+                                                                                "locale":  "en",
+                                                                                "iframe":  "https://streamer.st/embed/nfl/2026-12-26/wsh-min_540p"
+                                                                            }
+                                                                        ],
+                                                         "viewers":  "1"
+                                                     },
+                                                     {
+                                                         "id":  34070,
+                                                         "name":  "Tampa Bay Buccaneers at Atlanta Falcons",
+                                                         "tag":  "NFL",
+                                                         "source_tag":  "HD | CBS",
+                                                         "poster":  "https://static.ppvservices.st/assets/thumb/3c230585d8dfaf8eb68b70dc52783527-thumbnail.jpg",
+                                                         "blurhash":  "LAF.uR{eR5gNofjZbHbH0KKOtlV@",
+                                                         "colors":  [
+                                                                        "#d50a0a",
+                                                                        "#a71930"
+                                                                    ],
+                                                         "uri_name":  "nfl/2026-12-27/tb-atl",
+                                                         "starts_at":  1798394400,
+                                                         "ends_at":  1798408800,
+                                                         "always_live":  0,
+                                                         "locale":  "en",
+                                                         "category_name":  "American Football",
+                                                         "iframe":  "https://streamer.st/embed/nfl/2026-12-27/tb-atl",
+                                                         "substreams":  [
+                                                                            {
+                                                                                "id":  1034070,
+                                                                                "name":  "Tampa Bay Buccaneers at Atlanta Falcons",
+                                                                                "tag":  "NFL",
+                                                                                "uri_name":  "nfl/2026-12-27/tb-atl_540p",
+                                                                                "source_tag":  "SD | CBS",
+                                                                                "locale":  "en",
+                                                                                "iframe":  "https://streamer.st/embed/nfl/2026-12-27/tb-atl_540p"
+                                                                            }
+                                                                        ],
+                                                         "viewers":  "0"
+                                                     },
+                                                     {
+                                                         "id":  34072,
+                                                         "name":  "Los Angeles Chargers at Miami Dolphins",
+                                                         "tag":  "NFL",
+                                                         "source_tag":  "HD | Fox",
+                                                         "poster":  "https://static.ppvservices.st/assets/thumb/83632ff9078136bc4c0a5750c87e8908-thumbnail.jpg",
+                                                         "blurhash":  "L96cvmIiM|xZofjsfka#00xmxtNG",
+                                                         "colors":  [
+                                                                        "#0080c6",
+                                                                        "#008e97"
+                                                                    ],
+                                                         "uri_name":  "nfl/2026-12-27/lac-mia",
+                                                         "starts_at":  1798394400,
+                                                         "ends_at":  1798408800,
+                                                         "always_live":  0,
+                                                         "locale":  "en",
+                                                         "category_name":  "American Football",
+                                                         "iframe":  "https://streamer.st/embed/nfl/2026-12-27/lac-mia",
+                                                         "substreams":  [
+                                                                            {
+                                                                                "id":  1034072,
+                                                                                "name":  "Los Angeles Chargers at Miami Dolphins",
+                                                                                "tag":  "NFL",
+                                                                                "uri_name":  "nfl/2026-12-27/lac-mia_540p",
+                                                                                "source_tag":  "SD | Fox",
+                                                                                "locale":  "en",
+                                                                                "iframe":  "https://streamer.st/embed/nfl/2026-12-27/lac-mia_540p"
+                                                                            }
+                                                                        ],
+                                                         "viewers":  "0"
+                                                     },
+                                                     {
+                                                         "id":  34073,
+                                                         "name":  "Arizona Cardinals at New Orleans Saints",
+                                                         "tag":  "NFL",
+                                                         "source_tag":  "HD | Fox",
+                                                         "poster":  "https://static.ppvservices.st/assets/thumb/823dec4b618a96b7ac0a440673d71920-thumbnail.jpg",
+                                                         "blurhash":  "L4FN^?00O%tjxZa#ofof00?@%3xs",
+                                                         "colors":  [
+                                                                        "#97233f",
+                                                                        "#d3bc8d"
+                                                                    ],
+                                                         "uri_name":  "nfl/2026-12-27/ari-no",
+                                                         "starts_at":  1798394400,
+                                                         "ends_at":  1798408800,
+                                                         "always_live":  0,
+                                                         "locale":  "en",
+                                                         "category_name":  "American Football",
+                                                         "iframe":  "https://streamer.st/embed/nfl/2026-12-27/ari-no",
+                                                         "substreams":  [
+                                                                            {
+                                                                                "id":  1034073,
+                                                                                "name":  "Arizona Cardinals at New Orleans Saints",
+                                                                                "tag":  "NFL",
+                                                                                "uri_name":  "nfl/2026-12-27/ari-no_540p",
+                                                                                "source_tag":  "SD | Fox",
+                                                                                "locale":  "en",
+                                                                                "iframe":  "https://streamer.st/embed/nfl/2026-12-27/ari-no_540p"
+                                                                            }
+                                                                        ],
+                                                         "viewers":  "0"
+                                                     },
+                                                     {
+                                                         "id":  34075,
+                                                         "name":  "New England Patriots at New York Jets",
+                                                         "tag":  "NFL",
+                                                         "source_tag":  "HD | CBS",
+                                                         "poster":  "https://static.ppvservices.st/assets/thumb/1f7bd53f07cac2f740f93bca7ad2be1b-thumbnail.jpg",
+                                                         "blurhash":  "L36bS-8y9E?uWBt7ofRj00?[?c9F",
+                                                         "colors":  [
+                                                                        "#002244",
+                                                                        "#125740"
+                                                                    ],
+                                                         "uri_name":  "nfl/2026-12-27/ne-nyj",
+                                                         "starts_at":  1798394400,
+                                                         "ends_at":  1798408800,
+                                                         "always_live":  0,
+                                                         "locale":  "en",
+                                                         "category_name":  "American Football",
+                                                         "iframe":  "https://streamer.st/embed/nfl/2026-12-27/ne-nyj",
+                                                         "substreams":  [
+                                                                            {
+                                                                                "id":  1034075,
+                                                                                "name":  "New England Patriots at New York Jets",
+                                                                                "tag":  "NFL",
+                                                                                "uri_name":  "nfl/2026-12-27/ne-nyj_540p",
+                                                                                "source_tag":  "SD | CBS",
+                                                                                "locale":  "en",
+                                                                                "iframe":  "https://streamer.st/embed/nfl/2026-12-27/ne-nyj_540p"
+                                                                            }
+                                                                        ],
+                                                         "viewers":  "0"
+                                                     },
+                                                     {
+                                                         "id":  34077,
+                                                         "name":  "Carolina Panthers at Pittsburgh Steelers",
+                                                         "tag":  "NFL",
+                                                         "source_tag":  "HD | Fox",
+                                                         "poster":  "https://static.ppvservices.st/assets/thumb/5fb099b59ba43595d049ea1eb8c8a4b3-thumbnail.jpg",
+                                                         "blurhash":  "LFEfKE0H+%.8oeWXj[j@00~9XRMc",
+                                                         "colors":  [
+                                                                        "#0085ca",
+                                                                        "#ffb612"
+                                                                    ],
+                                                         "uri_name":  "nfl/2026-12-27/car-pit",
+                                                         "starts_at":  1798394400,
+                                                         "ends_at":  1798408800,
+                                                         "always_live":  0,
+                                                         "locale":  "en",
+                                                         "category_name":  "American Football",
+                                                         "iframe":  "https://streamer.st/embed/nfl/2026-12-27/car-pit",
+                                                         "substreams":  [
+                                                                            {
+                                                                                "id":  1034077,
+                                                                                "name":  "Carolina Panthers at Pittsburgh Steelers",
+                                                                                "tag":  "NFL",
+                                                                                "uri_name":  "nfl/2026-12-27/car-pit_540p",
+                                                                                "source_tag":  "SD | Fox",
+                                                                                "locale":  "en",
+                                                                                "iframe":  "https://streamer.st/embed/nfl/2026-12-27/car-pit_540p"
+                                                                            }
+                                                                        ],
+                                                         "viewers":  "0"
+                                                     },
+                                                     {
+                                                         "id":  34079,
+                                                         "name":  "Cleveland Browns at Baltimore Ravens",
+                                                         "tag":  "NFL",
+                                                         "source_tag":  "HD | CBS",
+                                                         "poster":  "https://static.ppvservices.st/assets/thumb/d80a164a5822ecb913b2aad11413e5c4-thumbnail.jpg",
+                                                         "blurhash":  "LhFMhj}9wJR*jZjZj[fk9@JAX8f+",
+                                                         "colors":  [
+                                                                        "#ff3c00",
+                                                                        "#241773"
+                                                                    ],
+                                                         "uri_name":  "nfl/2026-12-27/cle-bal",
+                                                         "starts_at":  1798394400,
+                                                         "ends_at":  1798408800,
+                                                         "always_live":  0,
+                                                         "locale":  "en",
+                                                         "category_name":  "American Football",
+                                                         "iframe":  "https://streamer.st/embed/nfl/2026-12-27/cle-bal",
+                                                         "substreams":  [
+                                                                            {
+                                                                                "id":  1034079,
+                                                                                "name":  "Cleveland Browns at Baltimore Ravens",
+                                                                                "tag":  "NFL",
+                                                                                "uri_name":  "nfl/2026-12-27/cle-bal_540p",
+                                                                                "source_tag":  "SD | CBS",
+                                                                                "locale":  "en",
+                                                                                "iframe":  "https://streamer.st/embed/nfl/2026-12-27/cle-bal_540p"
+                                                                            }
+                                                                        ],
+                                                         "viewers":  "0"
+                                                     },
+                                                     {
+                                                         "id":  34081,
+                                                         "name":  "Tennessee Titans at Las Vegas Raiders",
+                                                         "tag":  "NFL",
+                                                         "source_tag":  "HD | Fox",
+                                                         "poster":  "https://static.ppvservices.st/assets/thumb/033474c84801e3a536fbd06bf3846b20-thumbnail.jpg",
+                                                         "blurhash":  "LGCa3}J[V[M_kCa}fQfQ00RNt6xu",
+                                                         "colors":  [
+                                                                        "#4b92db",
+                                                                        "#a5acaf"
+                                                                    ],
+                                                         "uri_name":  "nfl/2026-12-27/ten-lv",
+                                                         "starts_at":  1798405500,
+                                                         "ends_at":  1798419900,
+                                                         "always_live":  0,
+                                                         "locale":  "en",
+                                                         "category_name":  "American Football",
+                                                         "iframe":  "https://streamer.st/embed/nfl/2026-12-27/ten-lv",
+                                                         "substreams":  [
+                                                                            {
+                                                                                "id":  1034081,
+                                                                                "name":  "Tennessee Titans at Las Vegas Raiders",
+                                                                                "tag":  "NFL",
+                                                                                "uri_name":  "nfl/2026-12-27/ten-lv_540p",
+                                                                                "source_tag":  "SD | Fox",
+                                                                                "locale":  "en",
+                                                                                "iframe":  "https://streamer.st/embed/nfl/2026-12-27/ten-lv_540p"
+                                                                            }
+                                                                        ],
+                                                         "viewers":  "0"
+                                                     },
+                                                     {
+                                                         "id":  34082,
+                                                         "name":  "San Francisco 49ers at Kansas City Chiefs",
+                                                         "tag":  "NFL",
+                                                         "source_tag":  "HD | CBS",
+                                                         "poster":  "https://static.ppvservices.st/assets/thumb/c299be7540cdd3765bea36b6dea5fcfb-thumbnail.jpg",
+                                                         "blurhash":  "L4G~Oe0JHs?vsobHj[ay00~C%#Qm",
+                                                         "colors":  [
+                                                                        "#aa0000",
+                                                                        "#e31837"
+                                                                    ],
+                                                         "uri_name":  "nfl/2026-12-27/sf-kc",
+                                                         "starts_at":  1798406700,
+                                                         "ends_at":  1798421100,
+                                                         "always_live":  0,
+                                                         "locale":  "en",
+                                                         "category_name":  "American Football",
+                                                         "iframe":  "https://streamer.st/embed/nfl/2026-12-27/sf-kc",
+                                                         "substreams":  [
+                                                                            {
+                                                                                "id":  1034082,
+                                                                                "name":  "San Francisco 49ers at Kansas City Chiefs",
+                                                                                "tag":  "NFL",
+                                                                                "uri_name":  "nfl/2026-12-27/sf-kc_540p",
+                                                                                "source_tag":  "SD | CBS",
+                                                                                "locale":  "en",
+                                                                                "iframe":  "https://streamer.st/embed/nfl/2026-12-27/sf-kc_540p"
+                                                                            }
+                                                                        ],
+                                                         "viewers":  "0"
+                                                     },
+                                                     {
+                                                         "id":  34083,
+                                                         "name":  "Jacksonville Jaguars at Dallas Cowboys",
+                                                         "tag":  "NFL",
+                                                         "source_tag":  "HD | NBC",
+                                                         "poster":  "https://static.ppvservices.st/assets/thumb/6465a75854bd211adcea140dd19db925-thumbnail.jpg",
+                                                         "blurhash":  "L45~bE.UD%Ems9s+j[S500Ie-;$f",
+                                                         "colors":  [
+                                                                        "#006778",
+                                                                        "#003594"
+                                                                    ],
+                                                         "uri_name":  "nfl/2026-12-27/jax-dal",
+                                                         "starts_at":  1798420800,
+                                                         "ends_at":  1798435200,
+                                                         "always_live":  0,
+                                                         "locale":  "en",
+                                                         "category_name":  "American Football",
+                                                         "iframe":  "https://streamer.st/embed/nfl/2026-12-27/jax-dal",
+                                                         "substreams":  [
+                                                                            {
+                                                                                "id":  1034083,
+                                                                                "name":  "Jacksonville Jaguars at Dallas Cowboys",
+                                                                                "tag":  "NFL",
+                                                                                "uri_name":  "nfl/2026-12-27/jax-dal_540p",
+                                                                                "source_tag":  "SD | NBC",
+                                                                                "locale":  "en",
+                                                                                "iframe":  "https://streamer.st/embed/nfl/2026-12-27/jax-dal_540p"
+                                                                            }
+                                                                        ],
+                                                         "viewers":  "0"
+                                                     },
+                                                     {
+                                                         "id":  33766,
+                                                         "name":  "Duke Blue Devils at Arizona Wildcats",
+                                                         "tag":  "College Football",
+                                                         "source_tag":  "HD | CW",
+                                                         "poster":  "https://static.ppvservices.st/assets/thumb/abc7f424325a9f82dfb824431a8451a3-thumbnail.jpg",
+                                                         "blurhash":  "LHEU.j8JwLD*jFkCjtae00VXbu-o",
+                                                         "colors":  [
+                                                                        "#00539b",
+                                                                        "#cc0033"
+                                                                    ],
+                                                         "uri_name":  "cfb/2026-12-28/duke-ariz",
+                                                         "starts_at":  1798495200,
+                                                         "ends_at":  1798509600,
+                                                         "always_live":  0,
+                                                         "locale":  "en",
+                                                         "category_name":  "American Football",
+                                                         "iframe":  "https://streamer.st/embed/cfb/2026-12-28/duke-ariz",
+                                                         "substreams":  [
+                                                                            {
+                                                                                "id":  1033766,
+                                                                                "name":  "Duke Blue Devils at Arizona Wildcats",
+                                                                                "tag":  "College Football",
+                                                                                "uri_name":  "cfb/2026-12-28/duke-ariz_540p",
+                                                                                "source_tag":  "SD | CW",
+                                                                                "locale":  "en",
+                                                                                "iframe":  "https://streamer.st/embed/cfb/2026-12-28/duke-ariz_540p"
+                                                                            }
+                                                                        ],
+                                                         "viewers":  "0"
+                                                     },
+                                                     {
+                                                         "id":  34084,
+                                                         "name":  "New York Giants at Detroit Lions",
+                                                         "tag":  "NFL",
+                                                         "source_tag":  "HD | ESPN",
+                                                         "poster":  "https://static.ppvservices.st/assets/thumb/4ee64a3d91af1dbeaf677f3daeaa6ddf-thumbnail.jpg",
+                                                         "blurhash":  "L98q?Z{@Io0gj]jsofj[005X%L^*",
+                                                         "colors":  [
+                                                                        "#0b2265",
+                                                                        "#0076b6"
+                                                                    ],
+                                                         "uri_name":  "nfl/2026-12-28/nyg-det",
+                                                         "starts_at":  1798506900,
+                                                         "ends_at":  1798521300,
+                                                         "always_live":  0,
+                                                         "locale":  "en",
+                                                         "category_name":  "American Football",
+                                                         "iframe":  "https://streamer.st/embed/nfl/2026-12-28/nyg-det",
+                                                         "substreams":  [
+                                                                            {
+                                                                                "id":  1034084,
+                                                                                "name":  "New York Giants at Detroit Lions",
+                                                                                "tag":  "NFL",
+                                                                                "uri_name":  "nfl/2026-12-28/nyg-det_540p",
+                                                                                "source_tag":  "SD | ESPN",
+                                                                                "locale":  "en",
+                                                                                "iframe":  "https://streamer.st/embed/nfl/2026-12-28/nyg-det_540p"
+                                                                            }
+                                                                        ],
+                                                         "viewers":  "0"
+                                                     },
+                                                     {
+                                                         "id":  33767,
+                                                         "name":  "Houston Cougars at Oregon Ducks",
+                                                         "tag":  "College Football",
+                                                         "source_tag":  "HD | ESPN",
+                                                         "poster":  "https://static.ppvservices.st/assets/thumb/12f8d62803b84855971f469382dfc5f3-thumbnail.jpg",
+                                                         "blurhash":  "LLDuk?_txCXfj@jbj[j[0NP2W=V|",
+                                                         "colors":  [
+                                                                        "#c8102e",
+                                                                        "#00934b"
+                                                                    ],
+                                                         "uri_name":  "cfb/2026-12-29/hou-ore",
+                                                         "starts_at":  1798596000,
+                                                         "ends_at":  1798610400,
+                                                         "always_live":  0,
+                                                         "locale":  "en",
+                                                         "category_name":  "American Football",
+                                                         "iframe":  "https://streamer.st/embed/cfb/2026-12-29/hou-ore",
+                                                         "substreams":  [
+                                                                            {
+                                                                                "id":  1033767,
+                                                                                "name":  "Houston Cougars at Oregon Ducks",
+                                                                                "tag":  "College Football",
+                                                                                "uri_name":  "cfb/2026-12-29/hou-ore_540p",
+                                                                                "source_tag":  "SD | ESPN",
+                                                                                "locale":  "en",
+                                                                                "iframe":  "https://streamer.st/embed/cfb/2026-12-29/hou-ore_540p"
+                                                                            },
+                                                                            {
+                                                                                "id":  33768,
+                                                                                "name":  "Houston Cougars at Oregon Ducks",
+                                                                                "tag":  "College Football",
+                                                                                "uri_name":  "cfb/2026-12-29/hou-ore/skycast",
+                                                                                "source_tag":  "HD | SkyCast",
+                                                                                "locale":  "en",
+                                                                                "iframe":  "https://streamer.st/embed/cfb/2026-12-29/hou-ore/skycast"
+                                                                            },
+                                                                            {
+                                                                                "id":  1033768,
+                                                                                "name":  "Houston Cougars at Oregon Ducks",
+                                                                                "tag":  "College Football",
+                                                                                "uri_name":  "cfb/2026-12-29/hou-ore/skycast_540p",
+                                                                                "source_tag":  "SD | SkyCast",
+                                                                                "locale":  "en",
+                                                                                "iframe":  "https://streamer.st/embed/cfb/2026-12-29/hou-ore/skycast_540p"
+                                                                            }
+                                                                        ],
+                                                         "viewers":  "0"
+                                                     },
+                                                     {
+                                                         "id":  33769,
+                                                         "name":  "Louisville Cardinals at Auburn Tigers",
+                                                         "tag":  "College Football",
+                                                         "source_tag":  "HD | ESPN",
+                                                         "poster":  "https://static.ppvservices.st/assets/thumb/957e4a4440b3ac6e49b2c07baf3d14f8-thumbnail.jpg",
+                                                         "blurhash":  "LDDjuK{1#T=yjajaj[bG0LtkS}9]",
+                                                         "colors":  [
+                                                                        "#c9001f",
+                                                                        "#002b5c"
+                                                                    ],
+                                                         "uri_name":  "cfb/2026-12-30/lou-aub",
+                                                         "starts_at":  1798648200,
+                                                         "ends_at":  1798662600,
+                                                         "always_live":  0,
+                                                         "locale":  "en",
+                                                         "category_name":  "American Football",
+                                                         "iframe":  "https://streamer.st/embed/cfb/2026-12-30/lou-aub",
+                                                         "substreams":  [
+                                                                            {
+                                                                                "id":  1033769,
+                                                                                "name":  "Louisville Cardinals at Auburn Tigers",
+                                                                                "tag":  "College Football",
+                                                                                "uri_name":  "cfb/2026-12-30/lou-aub_540p",
+                                                                                "source_tag":  "SD | ESPN",
+                                                                                "locale":  "en",
+                                                                                "iframe":  "https://streamer.st/embed/cfb/2026-12-30/lou-aub_540p"
+                                                                            },
+                                                                            {
+                                                                                "id":  33770,
+                                                                                "name":  "Louisville Cardinals at Auburn Tigers",
+                                                                                "tag":  "College Football",
+                                                                                "uri_name":  "cfb/2026-12-30/lou-aub/skycast",
+                                                                                "source_tag":  "HD | SkyCast",
+                                                                                "locale":  "en",
+                                                                                "iframe":  "https://streamer.st/embed/cfb/2026-12-30/lou-aub/skycast"
+                                                                            },
+                                                                            {
+                                                                                "id":  1033770,
+                                                                                "name":  "Louisville Cardinals at Auburn Tigers",
+                                                                                "tag":  "College Football",
+                                                                                "uri_name":  "cfb/2026-12-30/lou-aub/skycast_540p",
+                                                                                "source_tag":  "SD | SkyCast",
+                                                                                "locale":  "en",
+                                                                                "iframe":  "https://streamer.st/embed/cfb/2026-12-30/lou-aub/skycast_540p"
+                                                                            }
+                                                                        ],
+                                                         "viewers":  "0"
+                                                     },
+                                                     {
+                                                         "id":  33771,
+                                                         "name":  "Penn State Nittany Lions at Kentucky Wildcats",
+                                                         "tag":  "College Football",
+                                                         "source_tag":  "HD | ESPN",
+                                                         "poster":  "https://static.ppvservices.st/assets/thumb/7c0be9e7e723568483e0e3b07e438a53-thumbnail.jpg",
+                                                         "blurhash":  "L884x_4TR._3j]j[WBof00?ds.9F",
+                                                         "colors":  [
+                                                                        "#061440",
+                                                                        "#0033a0"
+                                                                    ],
+                                                         "uri_name":  "cfb/2026-12-30/psu-uk",
+                                                         "starts_at":  1798660800,
+                                                         "ends_at":  1798675200,
+                                                         "always_live":  0,
+                                                         "locale":  "en",
+                                                         "category_name":  "American Football",
+                                                         "iframe":  "https://streamer.st/embed/cfb/2026-12-30/psu-uk",
+                                                         "substreams":  [
+                                                                            {
+                                                                                "id":  1033771,
+                                                                                "name":  "Penn State Nittany Lions at Kentucky Wildcats",
+                                                                                "tag":  "College Football",
+                                                                                "uri_name":  "cfb/2026-12-30/psu-uk_540p",
+                                                                                "source_tag":  "SD | ESPN",
+                                                                                "locale":  "en",
+                                                                                "iframe":  "https://streamer.st/embed/cfb/2026-12-30/psu-uk_540p"
+                                                                            },
+                                                                            {
+                                                                                "id":  33772,
+                                                                                "name":  "Penn State Nittany Lions at Kentucky Wildcats",
+                                                                                "tag":  "College Football",
+                                                                                "uri_name":  "cfb/2026-12-30/psu-uk/skycast",
+                                                                                "source_tag":  "HD | SkyCast",
+                                                                                "locale":  "en",
+                                                                                "iframe":  "https://streamer.st/embed/cfb/2026-12-30/psu-uk/skycast"
+                                                                            },
+                                                                            {
+                                                                                "id":  1033772,
+                                                                                "name":  "Penn State Nittany Lions at Kentucky Wildcats",
+                                                                                "tag":  "College Football",
+                                                                                "uri_name":  "cfb/2026-12-30/psu-uk/skycast_540p",
+                                                                                "source_tag":  "SD | SkyCast",
+                                                                                "locale":  "en",
+                                                                                "iframe":  "https://streamer.st/embed/cfb/2026-12-30/psu-uk/skycast_540p"
+                                                                            }
+                                                                        ],
+                                                         "viewers":  "0"
+                                                     }
+                                                 ]
+                                 },
+                      "error":  null
+                  },
+                  {
+                      "url":  "https://rockyvideo.st/api/events.php?sport=football\u0026limit=100",
+                      "status":  200,
+                      "cors":  "*",
+                      "fields":  [
+                                     "success",
+                                     "total",
+                                     "count",
+                                     "events"
+                                 ],
+                      "count":  0,
+                      "sample":  {
+                                     "success":  true,
+                                     "total":  0,
+                                     "count":  0,
+                                     "events":  [
+
+                                                ]
+                                 },
+                      "error":  null
+                  },
+                  {
+                      "url":  "https://www.thesportsdb.com/api/v1/json/123/lookupevent.php?id=2595192",
+                      "status":  200,
+                      "cors":  "*",
+                      "fields":  [
+                                     "events"
+                                 ],
+                      "count":  null,
+                      "sample":  {
+                                     "idEvent":  "2595192",
+                                     "idAPIfootball":  "1633969",
+                                     "strTimestamp":  "2026-12-25T11:00:00",
+                                     "strEvent":  "Công An Hồ Chí Minh City vs Trường Tươi Đồng Nai",
+                                     "strEventAlternate":  "Trường Tươi Đồng Nai @ Công An Hồ Chí Minh City",
+                                     "strFilename":  "Vietnamese V.League 1 2026-12-25 Công An Hồ Chí Minh City vs Trường Tươi Đồng Nai",
+                                     "strSport":  "Soccer",
+                                     "idLeague":  "4803",
+                                     "strLeague":  "Vietnamese V.League 1",
+                                     "strLeagueBadge":  "https://r2.thesportsdb.com/images/media/league/badge/g47tac1788455832.png",
+                                     "strSeason":  "2026-2027",
+                                     "strDescriptionEN":  "",
+                                     "strHomeTeam":  "Công An Hồ Chí Minh City",
+                                     "strAwayTeam":  "Trường Tươi Đồng Nai",
+                                     "intHomeScore":  null,
+                                     "intHomeScoreExtra":  null,
+                                     "intAwayScoreExtra":  null,
+                                     "intRound":  "12",
+                                     "intAwayScore":  null,
+                                     "intSpectators":  null,
+                                     "strOfficial":  "",
+                                     "strWeather":  "",
+                                     "dateEvent":  "2026-12-25",
+                                     "dateEventLocal":  "2026-12-25",
+                                     "strTime":  "11:00:00",
+                                     "strTimeLocal":  "18:00:00",
+                                     "strGroup":  "",
+                                     "idHomeTeam":  "139502",
+                                     "strHomeTeamBadge":  "https://r2.thesportsdb.com/images/media/team/badge/wm5cnk1755751880.png",
+                                     "idAwayTeam":  "142835",
+                                     "strAwayTeamBadge":  "https://r2.thesportsdb.com/images/media/team/badge/z75dj31728321177.png",
+                                     "intScore":  null,
+                                     "intScoreVotes":  null,
+                                     "strResult":  "",
+                                     "idVenue":  "17028",
+                                     "strVenue":  "Sân vận động Thống Nhất",
+                                     "strCountry":  "Vietnam",
+                                     "strCity":  "",
+                                     "strPoster":  "",
+                                     "strSquare":  "",
+                                     "strFanart":  null,
+                                     "strThumb":  "",
+                                     "strThumbAlternate":  null,
+                                     "strBanner":  "",
+                                     "strMap":  null,
+                                     "strTweet1":  "",
+                                     "strVideo":  "",
+                                     "strStatus":  "NS",
+                                     "strPostponed":  "no",
+                                     "strLocked":  "unlocked"
+                                 },
+                      "error":  null
+                  }
+              ]
+}

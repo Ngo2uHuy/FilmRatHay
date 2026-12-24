@@ -1,0 +1,302 @@
+// Loaded on demand for direct video playback.
+let player, video, playerGeneration = 0, playerCleanup;
+let playerDisposal = Promise.resolve();
+let playerScript;
+let subtitleObjectUrl;
+let currentTextTrack;
+function message(text, isError = false) {
+  const element = document.getElementById('player-status');
+  if (!element) return;
+  (element.querySelector('[data-player-status-text]') || element).textContent = text;
+  element.hidden = !text;
+  element.dataset.error = String(isError);
+  const retry = document.getElementById('retry-player');
+  if (retry) retry.hidden = !isError;
+}
+
+const MEDIA_SETTINGS_KEY = 'filmrathay.player.v1';
+const PLAYBACK_RATES = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
+export function normalizeMediaSettings(value) {
+  const settings = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+  return {
+    volume: Number.isFinite(settings.volume) && settings.volume >= 0 && settings.volume <= 1 ? settings.volume : 1,
+    muted: settings.muted === true,
+    rate: PLAYBACK_RATES.includes(settings.rate) ? settings.rate : 1,
+  };
+}
+function mediaSettings() {
+  try { return normalizeMediaSettings(JSON.parse(localStorage.getItem(MEDIA_SETTINGS_KEY))); }
+  catch { return normalizeMediaSettings(); }
+}
+function loadShaka() {
+  if (window.shaka) return Promise.resolve();
+  if (!playerScript) playerScript = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = new URL('assets/shaka-player.compiled.js', document.baseURI).href;
+    script.async = true;
+    script.onload = resolve;
+    script.onerror = () => { playerScript = null; script.remove(); reject(new Error('Không tải được video player.')); };
+    document.head.append(script);
+  });
+  return playerScript;
+}
+export function hlsVariantUrl(manifest, baseUrl) {
+  const lines = String(manifest).split(/\r?\n/);
+  for (let index = 0; index < lines.length; index += 1) {
+    if (!lines[index].trim().startsWith('#EXT-X-STREAM-INF')) continue;
+    for (let next = index + 1; next < lines.length; next += 1) {
+      const value = lines[next].trim();
+      if (!value) continue;
+      if (value.startsWith('#')) break;
+      try { return new URL(value, baseUrl).href; } catch { return null; }
+    }
+  }
+  return null;
+}
+async function loadHlsWithVariantFallback(localPlayer, url, isCurrent) {
+  try {
+    await localPlayer.load(url);
+    return url;
+  } catch (error) {
+    if (!isCurrent() || error?.code !== 4032) throw error;
+    const response = await fetch(url, { credentials: 'omit' });
+    if (!response.ok) throw error;
+    const variant = hlsVariantUrl(await response.text(), url);
+    if (!isCurrent() || !variant || variant === url) throw error;
+    message('Đang thử biến thể HLS tương thích…');
+    await localPlayer.unload();
+    await localPlayer.load(variant);
+    return variant;
+  }
+}
+function playerErrorMessage(error) {
+  if (!navigator.onLine) return 'Mất kết nối mạng. Kiểm tra Internet rồi thử lại video.';
+  if (error?.message === 'Video timeout') return 'Nguồn phản hồi quá lâu. Thử lại video hoặc chọn server khác.';
+  if (error?.code === 3 || error?.code === 4) return 'Trình duyệt không giải mã được video này. Thử player nhúng hoặc server khác.';
+  if (error?.code === 4032) return 'Nguồn HLS dùng codec/playlist chưa tương thích với trình duyệt. Hãy thử player nhúng hoặc server khác.';
+  if (error?.code === 2 || (error?.code >= 1000 && error?.code < 2000)) return 'Không tải được dữ liệu video từ nguồn. Hãy thử player nhúng hoặc server khác.';
+  return 'Nguồn phát bị lỗi hoặc chặn CORS. Hãy thử player nhúng hoặc server khác.';
+}
+export function disposePlayer() {
+  ++playerGeneration;
+  playerCleanup?.(); playerCleanup = undefined;
+  const previous = player; player = undefined;
+  if (previous) {
+    const disposal = previous.destroy().catch(() => console.warn('Không dọn được player cũ.'));
+    playerDisposal = Promise.all([playerDisposal, disposal]);
+  }
+  if (video) { video.pause(); video.removeAttribute('src'); video.load(); video = undefined; }
+  if (subtitleObjectUrl) { URL.revokeObjectURL(subtitleObjectUrl); subtitleObjectUrl = undefined; }
+  currentTextTrack = undefined;
+}
+export async function mountPlayer(id, url, resume, onProgress, subtitlesJson, onError) {
+  disposePlayer();
+  const generation = playerGeneration;
+  await playerDisposal;
+  if (generation !== playerGeneration) return;
+  const element = document.getElementById(id);
+  if (!element) return;
+  video = element;
+  const settings = mediaSettings();
+  element.volume = settings.volume;
+  element.muted = settings.muted;
+  element.defaultPlaybackRate = settings.rate;
+  element.playbackRate = settings.rate;
+  message('Đang kết nối nguồn phát…');
+  const cleanup = [];
+  let autoPlayAttempted = false;
+  let failed = false;
+  let watchdog;
+  let nextTimer;
+  const nextPanel = document.getElementById('next-up');
+  const cancelNext = () => { clearInterval(nextTimer); nextTimer = undefined; if (nextPanel) nextPanel.hidden = true; };
+  const listen = (target, event, fn) => {
+    const current = e => { if (generation === playerGeneration) fn(e); };
+    target.addEventListener(event, current); cleanup.push(() => target.removeEventListener(event, current));
+  };
+  const fail = error => {
+    if (failed || generation !== playerGeneration) return;
+    failed = true; clearTimeout(watchdog); cancelNext();
+    message(playerErrorMessage(error), true);
+    if (typeof onError === 'function') onError();
+  };
+  const tryAutoPlay = async () => {
+    if (autoPlayAttempted) return;
+    autoPlayAttempted = true;
+    try { await element.play(); }
+    catch (error) {
+      if (generation !== playerGeneration || error?.name === 'AbortError') return;
+      element.muted = true;
+      try { await element.play(); } catch { if (generation === playerGeneration) message('Nhấn phát để bắt đầu'); }
+    }
+  };
+  let lastSaved = 0;
+  const saveSettings = () => {
+    try { localStorage.setItem(MEDIA_SETTINGS_KEY, JSON.stringify({volume:element.volume,muted:element.muted,rate:element.playbackRate})); }
+    catch { /* Private mode or storage quota must not interrupt playback. */ }
+  };
+  const speed = document.getElementById('speed-select');
+  if (speed) { speed.value = String(settings.rate); listen(speed, 'change', () => { const rate=Number(speed.value); if (PLAYBACK_RATES.includes(rate)) { element.defaultPlaybackRate=rate; element.playbackRate=rate; } }); }
+  listen(element, 'volumechange', saveSettings);
+  listen(element, 'ratechange', () => { if (speed) speed.value=String(element.playbackRate); saveSettings(); });
+  const playNext = () => {
+    const link = document.getElementById('next-episode');
+    cancelNext();
+    if (link && generation === playerGeneration) link.click();
+  };
+  for (const [id, handler] of [['cancel-next', cancelNext], ['play-next-now', playNext]]) {
+    const button = document.getElementById(id); if (button) listen(button, 'click', handler);
+  }
+  const autoNext = document.getElementById('auto-next');
+  if (autoNext) listen(autoNext, 'change', () => { if (!autoNext.checked) cancelNext(); });
+  const retry = document.getElementById('retry-player');
+  if (retry) listen(retry, 'click', () => {
+    const position = Number.isFinite(element.currentTime) ? element.currentTime : resume;
+    void mountPlayer(id, url, position, onProgress, subtitlesJson, onError);
+  });
+  listen(document, 'keydown', event => {
+    if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || document.querySelector('dialog[open]')) return;
+    const target = event.target;
+    if (target?.isContentEditable || target?.closest?.('input,textarea,select,button,a,summary,[role="textbox"]')) return;
+    const key = event.key.toLowerCase();
+    if (![' ', 'k', 'j', 'l', 'arrowleft', 'arrowright', 'm', 'f'].includes(key)) return;
+    if (event.repeat && [' ', 'k', 'm', 'f'].includes(key)) return;
+    event.preventDefault();
+    if (key===' ' || key==='k') {
+      if (element.paused) { cancelNext(); element.play().catch(error => { if (generation===playerGeneration && error?.name!=='AbortError') message('Nhấn phát để bắt đầu'); }); }
+      else element.pause();
+    } else if (['j','l','arrowleft','arrowright'].includes(key)) {
+      if (Number.isFinite(element.duration)) element.currentTime = Math.max(0, Math.min(element.duration, element.currentTime + (key==='j'?-10:key==='l'?10:key==='arrowleft'?-5:5)));
+    } else if (key==='m') element.muted=!element.muted;
+    else if (key==='f') {
+      const frame = element.closest('.player-frame');
+      if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+      else frame?.requestFullscreen?.().catch(() => message('Thiết bị chưa cho phép toàn màn hình.'));
+    }
+  });
+  const save = () => { if (Number.isFinite(element.duration) && element.duration > 0 && Number.isFinite(element.currentTime)) onProgress(element.currentTime, element.duration); };
+  listen(element, 'timeupdate', () => { if (Date.now() - lastSaved >= 10000) { lastSaved = Date.now(); save(); } });
+  listen(element, 'pause', save);
+  listen(window, 'pagehide', save);
+  listen(element, 'playing', () => { cancelNext(); message(''); });
+  listen(element, 'waiting', () => message('Đang tải video…'));
+  listen(element, 'canplay', () => { clearTimeout(watchdog); message(''); });
+  listen(element, 'loadedmetadata', () => { if (resume > 5 && Number.isFinite(element.duration) && resume < element.duration - 10) element.currentTime = resume; });
+  listen(element, 'canplay', tryAutoPlay);
+  listen(element, 'ended', () => {
+    save(); cancelNext();
+    const link = document.getElementById('next-episode');
+    if (!link || !autoNext?.checked || !nextPanel) return;
+    let seconds = 5;
+    const counter = document.getElementById('next-up-seconds');
+    if (counter) counter.textContent=String(seconds);
+    nextPanel.hidden=false;
+    nextTimer=setInterval(() => {
+      if (generation!==playerGeneration || !autoNext.checked || !link.isConnected) { cancelNext(); return; }
+      if (document.hidden || document.querySelector('dialog[open]')) return;
+      seconds-=1;
+      if (counter) counter.textContent=String(seconds);
+      if (seconds<=0) playNext();
+    },1000);
+  });
+  listen(element, 'error', () => fail(element.error));
+  watchdog = setTimeout(() => fail(new Error('Video timeout')), 15000);
+  playerCleanup = () => { clearTimeout(watchdog); cancelNext(); save(); cleanup.forEach(fn => fn()); };
+  try {
+    const isHls = /\.m3u8(?:[?#]|$)/i.test(url);
+    const isDash = /\.mpd(?:[?#]|$)/i.test(url);
+    const nativeHls = isHls && element.canPlayType('application/vnd.apple.mpegurl') && (/Apple/.test(navigator.vendor) || !window.MediaSource);
+    if ((isHls && !nativeHls) || isDash) {
+      await loadShaka();
+      if (generation !== playerGeneration) return;
+      window.shaka.polyfill.installAll();
+      if (!window.shaka.Player.isBrowserSupported()) throw new Error('Thiết bị chưa hỗ trợ player này. Hãy thử player nhúng.');
+      const localPlayer = new window.shaka.Player();
+      player = localPlayer;
+      await localPlayer.attach(element);
+      if (generation !== playerGeneration) return;
+      localPlayer.configure({ streaming: { bufferingGoal: 20, rebufferingGoal: 2 }, abr: { enabled: true } });
+      let loaded = false;
+      listen(localPlayer, 'error', event => { if (loaded && event.detail?.severity === 2) fail(event.detail); });
+      await loadHlsWithVariantFallback(localPlayer, url, () => generation === playerGeneration);
+      if (generation !== playerGeneration) return;
+      loaded = true;
+      populateTracks(localPlayer, listen);
+      await tryAutoPlay();
+      const subtitles = JSON.parse(subtitlesJson);
+      for (const track of subtitles.slice(0, 8)) {
+        if (generation !== playerGeneration) return;
+        try { await localPlayer.addTextTrackAsync(track.url, track.language || 'vi', 'subtitles', 'text/vtt', undefined, track.name || 'Phụ đề'); }
+        catch { /* A failed optional track must not stop video. */ }
+      }
+      if (generation === playerGeneration) populateTracks(localPlayer, listen);
+    } else {
+      element.autoplay = true;
+      element.src = url;
+      const quality = document.getElementById('quality-select');
+      if (quality) { quality.replaceChildren(new Option('Tự động / gốc', 'auto')); quality.disabled = true; }
+      const audio = document.getElementById('audio-select');
+      if (audio) { audio.replaceChildren(new Option('Âm thanh gốc', '')); audio.disabled = true; }
+    }
+    if (generation === playerGeneration && element.readyState < 2) message('Đang tải video…');
+  } catch (error) {
+    fail(error);
+  }
+}
+function populateTracks(localPlayer, listen) {
+  const quality = document.getElementById('quality-select');
+  if (quality) {
+    const heights = [...new Set(localPlayer.getVariantTracks().map(t => t.height).filter(Boolean))].sort((a,b) => b-a);
+    quality.replaceChildren(new Option('Tự động', 'auto'), ...heights.map(h => new Option(`${h}p`, String(h))));
+    quality.disabled = !heights.length;
+    const onChange = () => {
+      const auto = quality.value === 'auto';
+      localPlayer.configure({ abr: { enabled: auto } });
+      if (!auto) { const tracks = localPlayer.getVariantTracks().filter(t => t.height === Number(quality.value)); const track = tracks.find(t => t.active) || tracks[0]; if (track) localPlayer.selectVariantTrack(track, true); }
+    };
+    quality.onchange = onChange;
+  }
+  const audio = document.getElementById('audio-select');
+  if (audio) {
+    const languages = [...new Set(localPlayer.getVariantTracks().map(t => t.language).filter(Boolean))];
+    audio.replaceChildren(...(languages.length ? languages.map(lang => new Option(lang === 'vi' ? 'Tiếng Việt' : lang === 'en' ? 'Tiếng Anh' : lang, lang)) : [new Option('Âm thanh gốc', '')]));
+    audio.disabled = languages.length < 2;
+    audio.onchange = () => localPlayer.selectAudioLanguage(audio.value);
+  }
+  const captions = document.getElementById('caption-select');
+  if (captions) {
+    const tracks = localPlayer.getTextTracks();
+    captions.replaceChildren(new Option('Tắt phụ đề', ''), ...tracks.map(t => new Option(t.label || t.language || 'Phụ đề', String(t.id))));
+    captions.disabled = !tracks.length;
+    captions.onchange = () => { const track = tracks.find(t => String(t.id) === captions.value); localPlayer.setTextTrackVisibility(Boolean(track)); if (track) localPlayer.selectTextTrack(track); };
+  }
+}
+export function srtToVtt(text) {
+  const clean = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+  if (/^WEBVTT(?:\s|$)/.test(clean)) return clean;
+  return 'WEBVTT\n\n' + clean.replace(/(\d{2}:\d{2}:\d{2}),(\d{3})(?=\s*-->)/g, '$1.$2').replace(/(-->\s*\d{2}:\d{2}:\d{2}),(\d{3})/g, '$1.$2');
+}
+export function chooseSubtitle() {
+  if (!video) return;
+  const input = document.createElement('input'); input.type = 'file'; input.accept = '.srt,.vtt';
+  input.onchange = async () => {
+    const file = input.files?.[0];
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024 || !/\.(srt|vtt)$/i.test(file.name)) { message('Chọn tệp .srt/.vtt nhỏ hơn 2 MB.', true); return; }
+    const target = video, generation = playerGeneration;
+    try {
+      const vtt = srtToVtt(await file.text());
+      if (target !== video || generation !== playerGeneration) return;
+      if (subtitleObjectUrl) URL.revokeObjectURL(subtitleObjectUrl);
+      subtitleObjectUrl = URL.createObjectURL(new Blob([vtt], { type: 'text/vtt' }));
+      if (currentTextTrack) currentTextTrack.remove();
+      const track = document.createElement('track'); track.kind = 'subtitles'; track.label = file.name; track.srclang = 'vi'; track.src = subtitleObjectUrl; track.default = true;
+      target.append(track); currentTextTrack = track;
+      track.addEventListener('load', () => { for (const item of target.textTracks) item.mode = item.label === file.name ? 'showing' : 'disabled'; });
+      message('Đã mở phụ đề trên thiết bị.');
+      setTimeout(() => { if (generation === playerGeneration) message(''); }, 2500);
+    } catch { message('Không đọc được tệp phụ đề.', true); }
+  };
+  input.click();
+}
+

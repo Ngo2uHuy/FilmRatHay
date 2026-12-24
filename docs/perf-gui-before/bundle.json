@@ -1,0 +1,67 @@
+{
+  "core_brotli_bytes": 484869,
+  "budget_bytes": 614400,
+  "pass": true,
+  "files": [
+    {
+      "file": "dist/ads-config.js",
+      "raw": 276,
+      "brotli": 228,
+      "gzip": 243
+    },
+    {
+      "file": "dist/ads.js",
+      "raw": 1792,
+      "brotli": 746,
+      "gzip": 839
+    },
+    {
+      "file": "dist/assets/chat.js",
+      "raw": 8122,
+      "brotli": 2884,
+      "gzip": 3121
+    },
+    {
+      "file": "dist/assets/mqtt.min.js",
+      "raw": 348086,
+      "brotli": 98681,
+      "gzip": 107185
+    },
+    {
+      "file": "dist/assets/shaka-player.compiled.js",
+      "raw": 966226,
+      "brotli": 286006,
+      "gzip": 323510
+    },
+    {
+      "file": "dist/filmrathay-3af75d42be29f67b_bg.wasm",
+      "raw": 1201926,
+      "brotli": 454847,
+      "gzip": 516603
+    },
+    {
+      "file": "dist/filmrathay-8104e0308eae9f9e.js",
+      "raw": 58051,
+      "brotli": 8908,
+      "gzip": 9557
+    },
+    {
+      "file": "dist/index.html",
+      "raw": 3943,
+      "brotli": 1560,
+      "gzip": 1770
+    },
+    {
+      "file": "dist/snippets/filmrathay-2b8a89edaf162bb7/public/bridge.js",
+      "raw": 24942,
+      "brotli": 7234,
+      "gzip": 7652
+    },
+    {
+      "file": "dist/style-de7c34127984eb05.css",
+      "raw": 54393,
+      "brotli": 11346,
+      "gzip": 12013
+    }
+  ]
+}

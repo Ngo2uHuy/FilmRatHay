@@ -1,0 +1,100 @@
+{
+    "checked_at_utc":  "2026-12-23T15:47:02.0105972Z",
+    "scope":  "Public API GET and CORS headers, no stream playback verified",
+    "sources":  [
+                    {
+                        "url":  "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard",
+                        "status":  403,
+                        "cors":  null,
+                        "fields":  [
+
+                                   ],
+                        "count":  0,
+                        "sample":  null,
+                        "error":  "The remote server returned an error: (403) Forbidden."
+                    },
+                    {
+                        "url":  "https://site.api.espn.com/apis/site/v2/sports/soccer/vie.1/scoreboard",
+                        "status":  403,
+                        "cors":  null,
+                        "fields":  [
+
+                                   ],
+                        "count":  0,
+                        "sample":  null,
+                        "error":  "The remote server returned an error: (403) Forbidden."
+                    },
+                    {
+                        "url":  "https://streamed.pk/api/matches/football",
+                        "status":  200,
+                        "cors":  null,
+                        "fields":  [
+
+                                   ],
+                        "count":  0,
+                        "sample":  null,
+                        "error":  "Invalid JSON primitive: ."
+                    },
+                    {
+                        "url":  "https://streamed.su/api/matches/football",
+                        "status":  200,
+                        "cors":  null,
+                        "fields":  [
+
+                                   ],
+                        "count":  0,
+                        "sample":  null,
+                        "error":  "Invalid JSON primitive: ."
+                    },
+                    {
+                        "url":  "https://www.scorebat.com/video-api/v1/",
+                        "status":  200,
+                        "cors":  "*",
+                        "fields":  [
+                                       "warning",
+                                       "title",
+                                       "embed",
+                                       "url",
+                                       "thumbnail",
+                                       "date",
+                                       "side1",
+                                       "side2",
+                                       "competition",
+                                       "videos"
+                                   ],
+                        "count":  50,
+                        "sample":  {
+                                       "warning":  "IMPORTANT: This endpoint is deprecated and no longer updated. Last update was on April 27, 2026. Switch to the new API at https://www.scorebat.com/video-api/",
+                                       "title":  "Angers - PSG",
+                                       "embed":  "\u003cdiv style=\u0027width:100%;height:0px;position:relative;padding-bottom:calc(56.25% + 335px);\u0027 class=\u0027_scorebatEmbeddedPlayerW_\u0027\u003e\u003ciframe src=\u0027https://www.scorebat.com/embed/g/1730931/?utm_source=api\u0026utm_medium=match\u0026utm_campaign=dflt\u0027 frameborder=\u00270\u0027 width=\u0027560\u0027 height=\u0027650\u0027 allowfullscreen allow=\u0027autoplay; fullscreen\u0027 style=\u0027width:100%;height:100%;position:absolute;left:0px;top:0px;overflow:hidden;\u0027 class=\u0027_scorebatEmbeddedPlayer_\u0027\u003e\u003c/iframe\u003e\u003c/div\u003e",
+                                       "url":  "https://www.scorebat.com/angers-vs-psg-live-stream/",
+                                       "thumbnail":  "https://www.scorebat.com/og/m/og1730931.jpeg",
+                                       "date":  "2026-04-25T17:00:00+0000",
+                                       "side1":  {
+                                                     "name":  "Angers",
+                                                     "url":  "https://www.scorebat.com/live-stream/angers/"
+                                                 },
+                                       "side2":  {
+                                                     "name":  "PSG",
+                                                     "url":  "https://www.scorebat.com/live-stream/psg/"
+                                                 },
+                                       "competition":  {
+                                                           "name":  "FRANCE: Ligue 1",
+                                                           "id":  10,
+                                                           "url":  "https://www.scorebat.com/france-ligue-1-live-scores/"
+                                                       },
+                                       "videos":  [
+                                                      {
+                                                          "title":  "Highlights",
+                                                          "embed":  "\u003cdiv style=\u0027width:100%;height:0px;position:relative;padding-bottom:56.250%;background:#000;\u0027\u003e\u003ciframe src=\u0027https://www.scorebat.com/embed/v/69eede64541f0/?utm_source=api\u0026utm_medium=video\u0026utm_campaign=dflt\u0027 frameborder=\u00270\u0027 width=\u0027100%\u0027 height=\u0027100%\u0027 allowfullscreen allow=\u0027autoplay; fullscreen\u0027 style=\u0027width:100%;height:100%;position:absolute;left:0px;top:0px;overflow:hidden;\u0027\u003e\u003c/iframe\u003e\u003c/div\u003e"
+                                                      },
+                                                      {
+                                                          "title":  "Highlights",
+                                                          "embed":  "\u003cdiv style=\u0027width:100%;height:0px;position:relative;padding-bottom:56.250%;background:#000;\u0027\u003e\u003ciframe src=\u0027https://www.scorebat.com/embed/v/69ee901296bf2/?utm_source=api\u0026utm_medium=video\u0026utm_campaign=dflt\u0027 frameborder=\u00270\u0027 width=\u0027100%\u0027 height=\u0027100%\u0027 allowfullscreen allow=\u0027autoplay; fullscreen\u0027 style=\u0027width:100%;height:100%;position:absolute;left:0px;top:0px;overflow:hidden;\u0027\u003e\u003c/iframe\u003e\u003c/div\u003e"
+                                                      }
+                                                  ]
+                                   },
+                        "error":  null
+                    }
+                ]
+}

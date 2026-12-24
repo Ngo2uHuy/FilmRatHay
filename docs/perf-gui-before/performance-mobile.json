@@ -1,0 +1,53 @@
+{
+  "scenario": "Cold cache, API/image fixtures, Chromium, CPU 4x, 10Mbps, latency 150ms; lab observation, not field INP",
+  "lcp": 2208,
+  "cls": 0,
+  "longTasks": [
+    196,
+    142
+  ],
+  "lcp_element": "IMG",
+  "lcp_load_ms": 2032.2999999970198,
+  "lcp_render_ms": 2208,
+  "wasmBytes": 454847,
+  "resources": [
+    {
+      "name": "/filmrathay-8104e0308eae9f9e.js",
+      "start": 235.09999999403954,
+      "duration": 197.6000000089407,
+      "bytes": 8908
+    },
+    {
+      "name": "/snippets/filmrathay-2b8a89edaf162bb7/public/bridge.js",
+      "start": 237,
+      "duration": 196.70000000298023,
+      "bytes": 7234
+    },
+    {
+      "name": "/filmrathay-3af75d42be29f67b_bg.wasm",
+      "start": 238.5,
+      "duration": 581.7999999970198,
+      "bytes": 454847
+    },
+    {
+      "name": "/ads-config.js",
+      "start": 240,
+      "duration": 178.90000000596046,
+      "bytes": 228
+    },
+    {
+      "name": "/ads.js",
+      "start": 241,
+      "duration": 349.20000000298023,
+      "bytes": 746
+    },
+    {
+      "name": "/style-de7c34127984eb05.css",
+      "start": 242.09999999403954,
+      "duration": 198.1000000089407,
+      "bytes": 11346
+    }
+  ],
+  "width": 412,
+  "hasPlayerScript": false
+}

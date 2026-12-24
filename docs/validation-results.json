@@ -1,0 +1,948 @@
+{
+  "checked_at_utc": "2026-12-24T06:40:29.521Z",
+  "build": {
+    "core_brotli_bytes": 491311,
+    "budget_bytes": 614400,
+    "pass": true,
+    "files": [
+      {
+        "file": "dist/ads-config.js",
+        "raw": 276,
+        "brotli": 228,
+        "gzip": 243
+      },
+      {
+        "file": "dist/ads.js",
+        "raw": 2292,
+        "brotli": 952,
+        "gzip": 1061
+      },
+      {
+        "file": "dist/assets/chat.js",
+        "raw": 8122,
+        "brotli": 2884,
+        "gzip": 3121
+      },
+      {
+        "file": "dist/assets/mqtt.min.js",
+        "raw": 348086,
+        "brotli": 98681,
+        "gzip": 107185
+      },
+      {
+        "file": "dist/assets/player.js",
+        "raw": 16424,
+        "brotli": 4967,
+        "gzip": 5302
+      },
+      {
+        "file": "dist/assets/portraits.js",
+        "raw": 2244,
+        "brotli": 950,
+        "gzip": 1069
+      },
+      {
+        "file": "dist/assets/shaka-player.compiled.js",
+        "raw": 966226,
+        "brotli": 286006,
+        "gzip": 323510
+      },
+      {
+        "file": "dist/filmrathay-4fe19a35dcaee740.js",
+        "raw": 58306,
+        "brotli": 8935,
+        "gzip": 9579
+      },
+      {
+        "file": "dist/filmrathay-a9fed6a30c917305_bg.wasm",
+        "raw": 1235471,
+        "brotli": 464736,
+        "gzip": 526999
+      },
+      {
+        "file": "dist/index.html",
+        "raw": 3949,
+        "brotli": 1552,
+        "gzip": 1773
+      },
+      {
+        "file": "dist/snippets/filmrathay-2b8a89edaf162bb7/public/bridge.js",
+        "raw": 9574,
+        "brotli": 2850,
+        "gzip": 3074
+      },
+      {
+        "file": "dist/style-e0fdad191f9467e9.css",
+        "raw": 58439,
+        "brotli": 12058,
+        "gzip": 12779
+      }
+    ]
+  },
+  "checks": {
+    "browser": {
+      "startTime": "2026-12-24T06:34:38.277Z",
+      "duration": 79571.14799999999,
+      "expected": 90,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "rust_unit_tests": {
+      "passed": 12,
+      "command": "cargo test"
+    },
+    "javascript_unit_tests": {
+      "passed": 5,
+      "command": "node --test tests/subtitles.test.mjs tests/chat.test.mjs tests/player-settings.test.mjs"
+    },
+    "format": {
+      "pass": true,
+      "command": "cargo fmt --check"
+    },
+    "clippy": {
+      "pass": true,
+      "command": "cargo clippy --target wasm32-unknown-unknown -- -D warnings"
+    },
+    "preload_integrity": {
+      "pass": true,
+      "verified": 3
+    }
+  },
+  "metrics": {
+    "desktop": {
+      "performance": {
+        "scenario": "Cold cache, API/image fixtures, Chromium, CPU 4x, 10Mbps, latency 150ms; lab observation, not field INP",
+        "lcp": 2080,
+        "cls": 0,
+        "longTasks": [
+          167,
+          92
+        ],
+        "lcp_element": "IMG",
+        "lcp_load_ms": 1898.4000000059605,
+        "lcp_render_ms": 2080,
+        "wasmBytes": 464736,
+        "resources": [
+          {
+            "name": "/filmrathay-4fe19a35dcaee740.js",
+            "start": 198.90000000596046,
+            "duration": 215.69999998807907,
+            "bytes": 8935
+          },
+          {
+            "name": "/snippets/filmrathay-2b8a89edaf162bb7/public/bridge.js",
+            "start": 200.09999999403954,
+            "duration": 199.30000001192093,
+            "bytes": 2850
+          },
+          {
+            "name": "/filmrathay-a9fed6a30c917305_bg.wasm",
+            "start": 201,
+            "duration": 616.2000000029802,
+            "bytes": 464736
+          },
+          {
+            "name": "/ads-config.js",
+            "start": 201.40000000596046,
+            "duration": 198.8999999910593,
+            "bytes": 228
+          },
+          {
+            "name": "/ads.js",
+            "start": 201.90000000596046,
+            "duration": 199.09999999403954,
+            "bytes": 952
+          },
+          {
+            "name": "/style-e0fdad191f9467e9.css",
+            "start": 202.20000000298023,
+            "duration": 227.8999999910593,
+            "bytes": 12058
+          }
+        ],
+        "width": 1440,
+        "hasPlayerScript": false
+      },
+      "latency": {
+        "scenario": "Chromium release, fixture data, no CPU throttle; click→two animation frames; warm IndexedDB read+JSON parse; not field INP",
+        "ui_p95_ms": 34.099999994039536,
+        "cache_p95_ms": 0.09999999403953552,
+        "ui_samples_ms": [
+          18.400000005960464,
+          33.599999994039536,
+          33.79999999701977,
+          33.29999999701977,
+          32.8999999910593,
+          33,
+          34,
+          33.1000000089407,
+          33,
+          34.099999994039536,
+          33,
+          33.29999999701977,
+          33.70000000298023,
+          33.599999994039536,
+          32.400000005960464,
+          33.599999994039536,
+          33.29999999701977,
+          32.79999999701977,
+          33.5,
+          35.1000000089407
+        ],
+        "cache_samples_ms": [
+          0,
+          0,
+          0,
+          0,
+          0.10000000894069672,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.09999999403953552
+        ]
+      }
+    },
+    "mobile": {
+      "performance": {
+        "scenario": "Cold cache, API/image fixtures, Chromium, CPU 4x, 10Mbps, latency 150ms; lab observation, not field INP",
+        "lcp": 2020,
+        "cls": 0,
+        "longTasks": [
+          143,
+          108
+        ],
+        "lcp_element": "IMG",
+        "lcp_load_ms": 1874.4000000059605,
+        "lcp_render_ms": 2020,
+        "wasmBytes": 464736,
+        "resources": [
+          {
+            "name": "/filmrathay-4fe19a35dcaee740.js",
+            "start": 215.79999999701977,
+            "duration": 194.6000000089407,
+            "bytes": 8935
+          },
+          {
+            "name": "/snippets/filmrathay-2b8a89edaf162bb7/public/bridge.js",
+            "start": 217.79999999701977,
+            "duration": 180.30000001192093,
+            "bytes": 2850
+          },
+          {
+            "name": "/filmrathay-a9fed6a30c917305_bg.wasm",
+            "start": 218.40000000596046,
+            "duration": 581.7999999970198,
+            "bytes": 464736
+          },
+          {
+            "name": "/ads-config.js",
+            "start": 218.79999999701977,
+            "duration": 181.20000000298023,
+            "bytes": 228
+          },
+          {
+            "name": "/ads.js",
+            "start": 219.20000000298023,
+            "duration": 181.5,
+            "bytes": 952
+          },
+          {
+            "name": "/style-e0fdad191f9467e9.css",
+            "start": 219.79999999701977,
+            "duration": 199.1000000089407,
+            "bytes": 12058
+          }
+        ],
+        "width": 412,
+        "hasPlayerScript": false
+      },
+      "latency": {
+        "scenario": "Chromium release, fixture data, no CPU throttle; click→two animation frames; warm IndexedDB read+JSON parse; not field INP",
+        "ui_p95_ms": 34.6000000089407,
+        "cache_p95_ms": 0.09999999403953552,
+        "ui_samples_ms": [
+          20.399999991059303,
+          32.6000000089407,
+          33.3999999910593,
+          33.79999999701977,
+          35.20000000298023,
+          31.099999994039536,
+          33.79999999701977,
+          33.29999999701977,
+          32.6000000089407,
+          33.79999999701977,
+          33,
+          33.1000000089407,
+          34.5,
+          32.5,
+          33.29999999701977,
+          33.099999994039536,
+          34.6000000089407,
+          32.8999999910593,
+          33.30000001192093,
+          33.5
+        ],
+        "cache_samples_ms": [
+          0,
+          0,
+          0,
+          0.09999999403953552,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.10000000894069672,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "live_sources": {
+    "checked_at_utc": "2026-12-23T16:44:38.115Z",
+    "movies": {
+      "phimapi_cards": 24,
+      "featured": "Dune: Hành Tinh Cát - Phần Ba",
+      "search_results_on_page": 24,
+      "detail": "Thám Tử Lừng Danh Conan: Nàng Dâu Halloween",
+      "detail_episode_links": 1,
+      "nguonc_cards": 10,
+      "nguonc_detail": "Bảo Vệ Đất Mẹ",
+      "nguonc_episode_links": 24,
+      "pass": true
+    },
+    "football": {
+      "epl_matches": 1,
+      "vleague_matches": 1,
+      "source_cards": 13,
+      "source_example": "Al Ahli vs. Al Nassr",
+      "pass": true
+    },
+    "relay": {
+      "browser_errors": [],
+      "delivery_observed_ms": 286,
+      "retained_message_replayed": false,
+      "clients": 3,
+      "server": "broker.emqx.io:8084",
+      "protocol": "MQTT over secure WebSocket, QoS 0, retain false, clean session",
+      "pass": true
+    },
+    "page_errors": []
+  },
+  "live_playback": {
+    "checked_at_utc": "2026-12-23T17:42:34.141Z",
+    "movie": {
+      "pass": true,
+      "current_time": 0.119843,
+      "width": 1920,
+      "height": 1080,
+      "media_host": "",
+      "scope": "Live API source, muted playback observed briefly; no full movie downloaded"
+    },
+    "football": {
+      "embedded_playback_verified": false,
+      "mode": "external_tab",
+      "embed_host": "streamer.st",
+      "iframe_count": 0,
+      "scope": "Provider rejects embedding even without sandbox in the diagnostic run. External link is offered; playback in a separate tab was not verified."
+    }
+  },
+  "limitations": [
+    "Chromium desktop and mobile emulation only; no real Safari/Firefox validation",
+    "Lab fixtures are not real Internet latency or field INP",
+    "Football schedule/feed verified; streamer.st embedded playback failed, external-tab playback not verified",
+    "No machine translation or dubbing generation; subtitle/audio follow actual source tracks",
+    "Public MQTT broker has no privacy, moderation or availability guarantee",
+    "Google ranking not verified"
+  ],
+  "external_football_check": {
+    "checked_at_utc": "2026-12-23T17:45:32.865Z",
+    "verified": false,
+    "error": "expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false\n\nCall Log:\n- Timeout 15000ms exceeded while waiting on the predicate",
+    "host": "streamer.st",
+    "title": "",
+    "text": "Remove sandbox attributes on the iframe tag\n(Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.8219.4 Safari/537.36)",
+    "buttons": []
+  },
+  "player_fix": {
+    "error": "Shaka 4032 / CONTENT_UNSUPPORTED_BY_BROWSER",
+    "fallback": "Parse HLS master and retry first child playlist",
+    "real_source_check": {
+      "url": "https://a.kvp1202.com/20261215/JUxSOGi9/index.m3u8",
+      "width": 1920,
+      "height": 1080,
+      "current_time_gt": 0.1,
+      "pass": true
+    }
+  },
+  "player_fallback_regression": {
+    "passed": 2,
+    "scope": "desktop + mobile"
+  },
+  "seo": {
+    "meta_dynamic": true,
+    "open_graph": true,
+    "twitter_card": true,
+    "canonical": true,
+    "json_ld_website": true,
+    "robots": true,
+    "sitemap": true
+  },
+  "cast_portraits": {
+    "source": "Wikimedia REST summary API",
+    "observed": "Ebenezer 10/12 portraits loaded; unmatched names keep initials",
+    "fallback": "initial placeholder"
+  },
+  "autoplay": {
+    "verified": true,
+    "ebenezer": {
+      "paused": false,
+      "current_time_seconds": 7.686
+    }
+  },
+  "devtools_guard": {
+    "keys": [
+      "F12",
+      "Ctrl+Shift+I",
+      "Ctrl+Shift+J",
+      "Ctrl+Shift+C",
+      "Ctrl+U"
+    ],
+    "scope": "client-side deterrent, not security"
+  },
+  "search": {
+    "checked_at_utc": "2026-12-24T04:11:45.684Z",
+    "query": "proxies 2026",
+    "results": [
+      {
+        "title": "Nhân Danh",
+        "href": "/movie/phimapi/proxies",
+        "metadata": "2026PhimAPIFull"
+      },
+      {
+        "title": "Nhân Danh",
+        "href": "/movie/nguonc/nhan-danh",
+        "metadata": "2026NguonCFULL"
+      }
+    ],
+    "notices": [],
+    "detail_title": "Nhân Danh",
+    "trailer_url": "https://www.youtube.com/watch?v=drVqSxPSa6w",
+    "page_errors": [],
+    "pass": true
+  },
+  "episode_switch": {
+    "pass": true,
+    "scope": "Self-created HLS fixtures; desktop and mobile; 1→2→3→1 and switch while episode 2 manifest is delayed; no page errors, progress keeps episode identity",
+    "implementation": "Keyed per episode/server/mode; await previous Shaka destruction; generation guards; 15s readiness timeout"
+  },
+  "availability": {
+    "coming_soon": "Only source metadata Trailer",
+    "no_results": "Not found; no inferred release status",
+    "trailer": "Popup on provider YouTube/Vimeo URL; clearly labelled YouTube search when metadata absent"
+  },
+  "player_upgrade": {
+    "pass": true,
+    "browser_cases": 14,
+    "scope": "Chromium desktop + mobile emulation; self-created media fixtures",
+    "features": [
+      "Speed 0.5x-2x, volume/mute/rate local persistence",
+      "Scoped keyboard shortcuts; ignores chat/search/form/dialog",
+      "5-second auto-next with cancel/disable/immediate play, timer cleanup",
+      "Retry error in place; offline/timeout/codec errors"
+    ],
+    "limitations": "External iframe controls remain owned by provider; no Safari/Firefox or physical device validation"
+  },
+  "trailer_popup": {
+    "pass": true,
+    "scope": "Chromium desktop + mobile emulation; mocked iframe, no external trailer fetched or played",
+    "features": [
+      "Native dialog, focus restoration, Escape/backdrop close",
+      "Create iframe only after click, remove iframe on close",
+      "Exact HTTPS YouTube/Vimeo host and identifier validation",
+      "Unsupported URL falls back to source link"
+    ],
+    "limitations": "External providers/browser policies can restrict autoplay or embedding"
+  },
+  "performance_gui": {
+    "pass": true,
+    "before": {
+      "desktop": {
+        "performance": {
+          "scenario": "Cold cache, API/image fixtures, Chromium, CPU 4x, 10Mbps, latency 150ms; lab observation, not field INP",
+          "lcp": 2200,
+          "cls": 0,
+          "longTasks": [
+            163,
+            108
+          ],
+          "lcp_element": "IMG",
+          "lcp_load_ms": 1957.699999988079,
+          "lcp_render_ms": 2200,
+          "wasmBytes": 454847,
+          "resources": [
+            {
+              "name": "/filmrathay-8104e0308eae9f9e.js",
+              "start": 199.5,
+              "duration": 224.59999999403954,
+              "bytes": 8908
+            },
+            {
+              "name": "/snippets/filmrathay-2b8a89edaf162bb7/public/bridge.js",
+              "start": 201.79999999701977,
+              "duration": 219.3999999910593,
+              "bytes": 7234
+            },
+            {
+              "name": "/filmrathay-3af75d42be29f67b_bg.wasm",
+              "start": 202.59999999403954,
+              "duration": 614,
+              "bytes": 454847
+            },
+            {
+              "name": "/ads-config.js",
+              "start": 203.19999998807907,
+              "duration": 202.6000000089407,
+              "bytes": 228
+            },
+            {
+              "name": "/ads.js",
+              "start": 203.8999999910593,
+              "duration": 383.70000000298023,
+              "bytes": 746
+            },
+            {
+              "name": "/style-de7c34127984eb05.css",
+              "start": 204.5,
+              "duration": 228.19999998807907,
+              "bytes": 11346
+            }
+          ],
+          "width": 1440,
+          "hasPlayerScript": false
+        },
+        "latency": {
+          "scenario": "Chromium release, fixture data, no CPU throttle; click→two animation frames; warm IndexedDB read+JSON parse; not field INP",
+          "ui_p95_ms": 33.80000001192093,
+          "cache_p95_ms": 1.4000000059604645,
+          "ui_samples_ms": [
+            19.599999994039536,
+            32.70000000298023,
+            33.5,
+            33.29999999701977,
+            33.20000000298023,
+            33.29999999701977,
+            34.5,
+            32.20000000298023,
+            33.70000000298023,
+            32.8999999910593,
+            33.5,
+            33.5,
+            33,
+            33.6000000089407,
+            33.79999999701977,
+            32.8999999910593,
+            33.80000001192093,
+            32.8999999910593,
+            33.79999999701977,
+            33.400000005960464
+          ],
+          "cache_samples_ms": [
+            1.4000000059604645,
+            0.4000000059604645,
+            0.29999999701976776,
+            0.20000000298023224,
+            0.29999999701976776,
+            0.29999999701976776,
+            0.20000000298023224,
+            0.20000000298023224,
+            0.29999999701976776,
+            0.20000000298023224,
+            0.19999998807907104,
+            0.30000001192092896,
+            0.19999998807907104,
+            0.30000001192092896,
+            0.29999999701976776,
+            0.20000000298023224,
+            0.19999998807907104,
+            0.30000001192092896,
+            0.19999998807907104,
+            1.4000000059604645
+          ]
+        }
+      },
+      "mobile": {
+        "performance": {
+          "scenario": "Cold cache, API/image fixtures, Chromium, CPU 4x, 10Mbps, latency 150ms; lab observation, not field INP",
+          "lcp": 2208,
+          "cls": 0,
+          "longTasks": [
+            196,
+            142
+          ],
+          "lcp_element": "IMG",
+          "lcp_load_ms": 2032.2999999970198,
+          "lcp_render_ms": 2208,
+          "wasmBytes": 454847,
+          "resources": [
+            {
+              "name": "/filmrathay-8104e0308eae9f9e.js",
+              "start": 235.09999999403954,
+              "duration": 197.6000000089407,
+              "bytes": 8908
+            },
+            {
+              "name": "/snippets/filmrathay-2b8a89edaf162bb7/public/bridge.js",
+              "start": 237,
+              "duration": 196.70000000298023,
+              "bytes": 7234
+            },
+            {
+              "name": "/filmrathay-3af75d42be29f67b_bg.wasm",
+              "start": 238.5,
+              "duration": 581.7999999970198,
+              "bytes": 454847
+            },
+            {
+              "name": "/ads-config.js",
+              "start": 240,
+              "duration": 178.90000000596046,
+              "bytes": 228
+            },
+            {
+              "name": "/ads.js",
+              "start": 241,
+              "duration": 349.20000000298023,
+              "bytes": 746
+            },
+            {
+              "name": "/style-de7c34127984eb05.css",
+              "start": 242.09999999403954,
+              "duration": 198.1000000089407,
+              "bytes": 11346
+            }
+          ],
+          "width": 412,
+          "hasPlayerScript": false
+        },
+        "latency": {
+          "scenario": "Chromium release, fixture data, no CPU throttle; click→two animation frames; warm IndexedDB read+JSON parse; not field INP",
+          "ui_p95_ms": 34.29999999701977,
+          "cache_p95_ms": 0.5,
+          "ui_samples_ms": [
+            20.400000005960464,
+            32.900000005960464,
+            33,
+            33.599999994039536,
+            33.400000005960464,
+            33.79999999701977,
+            33.29999999701977,
+            33.20000000298023,
+            33,
+            34.29999999701977,
+            32.29999999701977,
+            33.400000005960464,
+            33.5,
+            34,
+            32.20000000298023,
+            33.3999999910593,
+            34.1000000089407,
+            34.29999999701977,
+            32,
+            33.29999999701977
+          ],
+          "cache_samples_ms": [
+            0.5,
+            0.5,
+            0.3999999910593033,
+            0.4000000059604645,
+            0.29999999701976776,
+            0.29999999701976776,
+            0.30000001192092896,
+            0.5,
+            0.19999998807907104,
+            0.4000000059604645,
+            0.29999999701976776,
+            0.4000000059604645,
+            0.29999999701976776,
+            0.20000000298023224,
+            0.3999999910593033,
+            0.30000001192092896,
+            0.3999999910593033,
+            0.9000000059604645,
+            0.3999999910593033,
+            0.4000000059604645
+          ]
+        }
+      }
+    },
+    "after": {
+      "desktop": {
+        "performance": {
+          "scenario": "Cold cache, API/image fixtures, Chromium, CPU 4x, 10Mbps, latency 150ms; lab observation, not field INP",
+          "lcp": 2080,
+          "cls": 0,
+          "longTasks": [
+            167,
+            92
+          ],
+          "lcp_element": "IMG",
+          "lcp_load_ms": 1898.4000000059605,
+          "lcp_render_ms": 2080,
+          "wasmBytes": 464736,
+          "resources": [
+            {
+              "name": "/filmrathay-4fe19a35dcaee740.js",
+              "start": 198.90000000596046,
+              "duration": 215.69999998807907,
+              "bytes": 8935
+            },
+            {
+              "name": "/snippets/filmrathay-2b8a89edaf162bb7/public/bridge.js",
+              "start": 200.09999999403954,
+              "duration": 199.30000001192093,
+              "bytes": 2850
+            },
+            {
+              "name": "/filmrathay-a9fed6a30c917305_bg.wasm",
+              "start": 201,
+              "duration": 616.2000000029802,
+              "bytes": 464736
+            },
+            {
+              "name": "/ads-config.js",
+              "start": 201.40000000596046,
+              "duration": 198.8999999910593,
+              "bytes": 228
+            },
+            {
+              "name": "/ads.js",
+              "start": 201.90000000596046,
+              "duration": 199.09999999403954,
+              "bytes": 952
+            },
+            {
+              "name": "/style-e0fdad191f9467e9.css",
+              "start": 202.20000000298023,
+              "duration": 227.8999999910593,
+              "bytes": 12058
+            }
+          ],
+          "width": 1440,
+          "hasPlayerScript": false
+        },
+        "latency": {
+          "scenario": "Chromium release, fixture data, no CPU throttle; click→two animation frames; warm IndexedDB read+JSON parse; not field INP",
+          "ui_p95_ms": 34.099999994039536,
+          "cache_p95_ms": 0.09999999403953552,
+          "ui_samples_ms": [
+            18.400000005960464,
+            33.599999994039536,
+            33.79999999701977,
+            33.29999999701977,
+            32.8999999910593,
+            33,
+            34,
+            33.1000000089407,
+            33,
+            34.099999994039536,
+            33,
+            33.29999999701977,
+            33.70000000298023,
+            33.599999994039536,
+            32.400000005960464,
+            33.599999994039536,
+            33.29999999701977,
+            32.79999999701977,
+            33.5,
+            35.1000000089407
+          ],
+          "cache_samples_ms": [
+            0,
+            0,
+            0,
+            0,
+            0.10000000894069672,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0.09999999403953552
+          ]
+        }
+      },
+      "mobile": {
+        "performance": {
+          "scenario": "Cold cache, API/image fixtures, Chromium, CPU 4x, 10Mbps, latency 150ms; lab observation, not field INP",
+          "lcp": 2020,
+          "cls": 0,
+          "longTasks": [
+            143,
+            108
+          ],
+          "lcp_element": "IMG",
+          "lcp_load_ms": 1874.4000000059605,
+          "lcp_render_ms": 2020,
+          "wasmBytes": 464736,
+          "resources": [
+            {
+              "name": "/filmrathay-4fe19a35dcaee740.js",
+              "start": 215.79999999701977,
+              "duration": 194.6000000089407,
+              "bytes": 8935
+            },
+            {
+              "name": "/snippets/filmrathay-2b8a89edaf162bb7/public/bridge.js",
+              "start": 217.79999999701977,
+              "duration": 180.30000001192093,
+              "bytes": 2850
+            },
+            {
+              "name": "/filmrathay-a9fed6a30c917305_bg.wasm",
+              "start": 218.40000000596046,
+              "duration": 581.7999999970198,
+              "bytes": 464736
+            },
+            {
+              "name": "/ads-config.js",
+              "start": 218.79999999701977,
+              "duration": 181.20000000298023,
+              "bytes": 228
+            },
+            {
+              "name": "/ads.js",
+              "start": 219.20000000298023,
+              "duration": 181.5,
+              "bytes": 952
+            },
+            {
+              "name": "/style-e0fdad191f9467e9.css",
+              "start": 219.79999999701977,
+              "duration": 199.1000000089407,
+              "bytes": 12058
+            }
+          ],
+          "width": 412,
+          "hasPlayerScript": false
+        },
+        "latency": {
+          "scenario": "Chromium release, fixture data, no CPU throttle; click→two animation frames; warm IndexedDB read+JSON parse; not field INP",
+          "ui_p95_ms": 34.6000000089407,
+          "cache_p95_ms": 0.09999999403953552,
+          "ui_samples_ms": [
+            20.399999991059303,
+            32.6000000089407,
+            33.3999999910593,
+            33.79999999701977,
+            35.20000000298023,
+            31.099999994039536,
+            33.79999999701977,
+            33.29999999701977,
+            32.6000000089407,
+            33.79999999701977,
+            33,
+            33.1000000089407,
+            34.5,
+            32.5,
+            33.29999999701977,
+            33.099999994039536,
+            34.6000000089407,
+            32.8999999910593,
+            33.30000001192093,
+            33.5
+          ],
+          "cache_samples_ms": [
+            0,
+            0,
+            0,
+            0.09999999403953552,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0.10000000894069672,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "core_brotli_before": 484869,
+    "core_brotli_after": 491311,
+    "bridge_brotli_before": 7234,
+    "bridge_brotli_after": 2850,
+    "preview_checks": [
+      {
+        "url": "/",
+        "status": 200,
+        "cache": "no-cache",
+        "type": "text/html; charset=utf-8"
+      },
+      {
+        "url": "/filmrathay-a9fed6a30c917305_bg.wasm",
+        "status": 200,
+        "cache": "public, max-age=31536000, immutable",
+        "type": "application/wasm"
+      },
+      {
+        "url": "/assets/player.js",
+        "status": 200,
+        "cache": "no-cache",
+        "type": "application/javascript; charset=utf-8"
+      },
+      {
+        "url": "/robots.txt",
+        "status": 200,
+        "cache": "no-cache",
+        "type": "text/plain; charset=utf-8"
+      }
+    ],
+    "features": [
+      "Lazy player and cast portraits with bounded concurrency",
+      "Single lazy advertisement observer",
+      "Compact hero, solid header, URL-synchronized search/navigation",
+      "Scheduled football notice before source opt-in"
+    ],
+    "limitations": "Single lab observation per viewport, fixtures and emulation; not field INP or external-provider SLA"
+  }
+}

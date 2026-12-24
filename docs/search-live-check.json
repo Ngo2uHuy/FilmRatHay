@@ -1,0 +1,21 @@
+{
+  "checked_at_utc": "2026-12-24T04:11:45.684Z",
+  "query": "proxies 2026",
+  "results": [
+    {
+      "title": "Nhân Danh",
+      "href": "/movie/phimapi/proxies",
+      "metadata": "2026PhimAPIFull"
+    },
+    {
+      "title": "Nhân Danh",
+      "href": "/movie/nguonc/nhan-danh",
+      "metadata": "2026NguonCFULL"
+    }
+  ],
+  "notices": [],
+  "detail_title": "Nhân Danh",
+  "trailer_url": "https://www.youtube.com/watch?v=drVqSxPSa6w",
+  "page_errors": [],
+  "pass": true
+}

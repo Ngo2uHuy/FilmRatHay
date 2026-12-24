@@ -1,0 +1,31 @@
+{
+  "checked_at_utc": "2026-12-23T16:44:38.115Z",
+  "movies": {
+    "phimapi_cards": 24,
+    "featured": "Dune: Hành Tinh Cát - Phần Ba",
+    "search_results_on_page": 24,
+    "detail": "Thám Tử Lừng Danh Conan: Nàng Dâu Halloween",
+    "detail_episode_links": 1,
+    "nguonc_cards": 10,
+    "nguonc_detail": "Bảo Vệ Đất Mẹ",
+    "nguonc_episode_links": 24,
+    "pass": true
+  },
+  "football": {
+    "epl_matches": 1,
+    "vleague_matches": 1,
+    "source_cards": 13,
+    "source_example": "Al Ahli vs. Al Nassr",
+    "pass": true
+  },
+  "relay": {
+    "browser_errors": [],
+    "delivery_observed_ms": 286,
+    "retained_message_replayed": false,
+    "clients": 3,
+    "server": "broker.emqx.io:8084",
+    "protocol": "MQTT over secure WebSocket, QoS 0, retain false, clean session",
+    "pass": true
+  },
+  "page_errors": []
+}

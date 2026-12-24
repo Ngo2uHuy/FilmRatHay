@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#101014"/>
+  <circle cx="1010" cy="180" r="260" fill="#f4b164" opacity=".12"/>
+  <circle cx="1010" cy="180" r="180" fill="none" stroke="#f4b164" stroke-opacity=".2"/>
+  <text x="90" y="260" fill="#f4f0e9" font-family="Arial,sans-serif" font-size="92" font-weight="700">filmrất hay<tspan fill="#f4b164">.</tspan></text>
+  <text x="96" y="340" fill="#b8aeb8" font-family="Arial,sans-serif" font-size="30">Một thế giới, ngàn thước phim.</text>
+  <rect x="96" y="395" width="120" height="6" rx="3" fill="#f4b164"/>
+</svg>

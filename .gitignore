@@ -1,0 +1,9 @@
+/target/
+/dist/
+/.tools/
+/node_modules/
+/test-results/
+/playwright-report/
+/public/assets/shaka-player.compiled.js
+/public/assets/mqtt.min.js
+*.log
