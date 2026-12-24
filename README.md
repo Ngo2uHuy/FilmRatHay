@@ -69,6 +69,24 @@ Preview: `http://127.0.0.1:4173`. Build tạo `dist/` cùng Brotli/gzip và báo
 
 ## Deploy tĩnh
 
+### Vercel
+
+Repo có `vercel.json` để deploy **static**, không chạy `scripts/serve.mjs` dưới dạng Function. Script `npm run build:vercel` chuẩn bị Rust stable, target WASM và Trunk 0.22.3 trên Linux; binary Trunk được kiểm tra SHA-256 trước khi chạy.
+
+Trong **Project → Settings → Build and Deployment**:
+
+- **Framework Preset:** `Other`.
+- **Root Directory:** thư mục chứa `Cargo.toml`, `package.json`, `vercel.json` (để trống nếu nằm ở gốc repo).
+- **Install Command:** `npm ci --include=dev`.
+- **Build Command:** `npm run build:vercel`.
+- **Output Directory:** `dist`.
+
+Tắt/xóa các override cũ nếu chúng khác cấu hình trên, rồi deploy commit chứa cấu hình này. Không đặt `npm run preview`, `node scripts/serve.mjs` hoặc `npm run dev` làm Build Command/entrypoint. Bản deploy chỉ xuất file tĩnh; deep link phim/bóng đá được rewrite về `index.html`, tài nguyên bị thiếu vẫn trả 404. HTML và module có tên cố định revalidate để tránh giữ code cũ; Vercel phục vụ nén và MIME của static assets.
+
+Nếu gặp `500 FUNCTION_INVOCATION_FAILED`, mở **Logs** của đúng deployment để xem Function nào bị lỗi. Mã lỗi này xác nhận Function thất bại, không cho biết stack trace; repo frontend này không cần Function. Lần build đầu có thể chậm do tải toolchain Rust/Trunk.
+
+### Hosting tĩnh khác
+
 Upload `dist/` lên static hosting HTTPS, cấu hình fallback các URL trang về `index.html`; không fallback tài nguyên bị thiếu về HTML. Bật Brotli/gzip và MIME `application/wasm`; `index.html` nên revalidate, tài nguyên có hash có thể cache lâu. File nén `.br`/`.gz` cần Content-Encoding tương ứng. Đã có preview server minh họa, không cần deploy server Node cho ứng dụng.
 
 Preview đặt `immutable` chỉ cho tên file JS/CSS/WASM có hash; HTML, module tên cố định (`bridge.js`, `assets/player.js`, `ads-config.js`…) dùng `no-cache` để tránh giữ code cũ. `robots.txt`/`sitemap.xml` có MIME text/XML đúng.

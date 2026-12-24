@@ -1,0 +1,28 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci --include=dev",
+  "buildCommand": "npm run build:vercel",
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/explore", "destination": "/index.html" },
+    { "source": "/search", "destination": "/index.html" },
+    { "source": "/library", "destination": "/index.html" },
+    { "source": "/settings", "destination": "/index.html" },
+    { "source": "/movie/:provider/:slug", "destination": "/index.html" },
+    { "source": "/watch/:provider/:slug", "destination": "/index.html" },
+    { "source": "/football", "destination": "/index.html" },
+    { "source": "/football/watch/:id", "destination": "/index.html" },
+    { "source": "/football/live/:provider/:id", "destination": "/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+      ]
+    }
+  ]
+}
