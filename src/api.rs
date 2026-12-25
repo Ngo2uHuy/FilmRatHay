@@ -1,6 +1,6 @@
 use crate::model::{Catalog, MovieDetail, Provider, normalize_catalog, normalize_detail};
 use gloo_net::http::Request;
-use serde_json::Value;
+use serde_json::{Value, json};
 use wasm_bindgen::prelude::*;
 use web_sys::AbortController;
 
@@ -24,13 +24,19 @@ pub enum Listing {
     Movies,
     Series,
     Anime,
+    Uhd,
     Genre(String),
     Search(String),
+}
+
+fn open_movies() -> Value {
+    serde_json::from_str(include_str!("open_movies.json")).expect("open_movies.json hợp lệ")
 }
 
 pub fn list_url(provider: Provider, listing: &Listing, page: u32) -> Result<String, String> {
     let page = page.clamp(1, 10000);
     let mut url = match (provider, listing) {
+        (Provider::Open, _) | (_, Listing::Uhd) => return Err("Danh sách phim mở có sẵn trong ứng dụng, không gọi API.".into()),
         (Provider::PhimApi, Listing::New) => url::Url::parse("https://phimapi.com/danh-sach/phim-moi-cap-nhat").unwrap(),
         (Provider::PhimApi, Listing::Movies) => url::Url::parse("https://phimapi.com/v1/api/danh-sach/phim-le").unwrap(),
         (Provider::PhimApi, Listing::Series) => url::Url::parse("https://phimapi.com/v1/api/danh-sach/phim-bo").unwrap(),
@@ -93,6 +99,9 @@ pub(crate) async fn get(url: &str, ttl: u32) -> Result<Value, String> {
 }
 
 pub async fn catalog(provider: Provider, listing: Listing, page: u32) -> Result<Catalog, String> {
+    if provider == Provider::Open || listing == Listing::Uhd {
+        return normalize_catalog(&open_movies(), Provider::Open);
+    }
     let url = list_url(provider, &listing, page)?;
     normalize_catalog(&get(&url, 300).await?, provider)
 }
@@ -159,10 +168,20 @@ fn search_terms(keyword: &str) -> (String, Option<String>) {
     }
 }
 
+fn open_detail(slug: &str) -> Result<MovieDetail, String> {
+    let movies = open_movies();
+    let movie = movies["items"]
+        .as_array()
+        .and_then(|items| items.iter().find(|item| item["slug"] == slug))
+        .ok_or("Không tìm thấy phim trong danh sách phim mở.")?;
+    normalize_detail(&json!({ "movie": movie }), Provider::Open)
+}
+
 pub async fn detail(provider: Provider, slug: String) -> Result<MovieDetail, String> {
     let base = match provider {
         Provider::PhimApi => "https://phimapi.com/phim/",
         Provider::NguonC => "https://phim.nguonc.com/api/film/",
+        Provider::Open => return open_detail(&slug),
     };
     let mut url = url::Url::parse(base).unwrap();
     url.path_segments_mut().unwrap().pop_if_empty().push(&slug);
@@ -183,6 +202,18 @@ mod tests {
             ("Proxies".into(), Some("2026".into()))
         );
         assert_eq!(search_terms("1917"), ("1917".into(), None));
+    }
+    #[test]
+    fn open_movies_are_listed_and_playable() {
+        let catalog = normalize_catalog(&open_movies(), Provider::Open).unwrap();
+        assert_eq!(catalog.movies.len() as u32, catalog.total);
+        for movie in catalog.movies {
+            assert_eq!(Provider::parse(movie.provider.key()), Some(Provider::Open));
+            let detail = open_detail(&movie.slug).unwrap();
+            assert!(detail.servers[0].episodes[0].hls.is_some());
+            assert!(detail.overview.contains("CC BY 3.0"));
+        }
+        assert!(open_detail("khong-co").is_err());
     }
     #[test]
     fn search_is_encoded_and_pagination_is_bounded() {

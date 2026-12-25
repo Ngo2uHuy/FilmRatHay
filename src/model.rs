@@ -8,6 +8,7 @@ pub enum Provider {
     #[default]
     PhimApi,
     NguonC,
+    Open,
 }
 
 impl Provider {
@@ -15,18 +16,21 @@ impl Provider {
         match self {
             Self::PhimApi => "phimapi",
             Self::NguonC => "nguonc",
+            Self::Open => "open",
         }
     }
     pub fn label(self) -> &'static str {
         match self {
             Self::PhimApi => "PhimAPI",
             Self::NguonC => "NguonC",
+            Self::Open => "Phim mở",
         }
     }
     pub fn parse(value: &str) -> Option<Self> {
         match value {
             "phimapi" => Some(Self::PhimApi),
             "nguonc" => Some(Self::NguonC),
+            "open" => Some(Self::Open),
             _ => None,
         }
     }

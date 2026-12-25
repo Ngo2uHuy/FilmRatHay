@@ -1,0 +1,41 @@
+{
+  "items": [
+    {
+      "slug": "sintel",
+      "name": "Sintel",
+      "origin_name": "Sintel (Durian Open Movie Project)",
+      "type": "hoathinh",
+      "year": 2010,
+      "quality": "4K",
+      "lang": "Tiếng Anh · Phụ đề Việt",
+      "time": "15 phút",
+      "episode_current": "Full",
+      "poster_url": "https://upload.wikimedia.org/wikipedia/commons/8/8f/Sintel_poster.jpg",
+      "thumb_url": "https://upload.wikimedia.org/wikipedia/commons/8/8f/Sintel_poster.jpg",
+      "content": "Cô gái Sintel cứu và kết bạn với một chú rồng con. Khi chú rồng bị bắt đi, cô lên đường tìm lại người bạn của mình. Phim và poster: © copyright Blender Foundation | www.sintel.org, giấy phép CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/).",
+      "director": ["Colin Levy"],
+      "category": [{ "name": "Hoạt hình", "slug": "hoat-hinh" }, { "name": "Phiêu lưu", "slug": "phieu-luu" }],
+      "country": [{ "name": "Hà Lan", "slug": "ha-lan" }],
+      "episodes": [{ "server_name": "4K · DASH", "server_data": [{ "name": "Full", "link_m3u8": "https://storage.googleapis.com/shaka-demo-assets/sintel/dash.mpd" }] }]
+    },
+    {
+      "slug": "big-buck-bunny",
+      "name": "Big Buck Bunny",
+      "origin_name": "Big Buck Bunny (Peach Open Movie Project)",
+      "type": "hoathinh",
+      "year": 2008,
+      "quality": "4K",
+      "lang": "Không lời thoại",
+      "time": "10 phút",
+      "episode_current": "Full",
+      "poster_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Big_buck_bunny_poster_big.jpg/960px-Big_buck_bunny_poster_big.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Bbb-splash.png/1280px-Bbb-splash.png",
+      "content": "Chú thỏ khổng lồ hiền lành quyết định dạy cho ba con thú chuyên bắt nạt trong rừng một bài học. Phim và poster: © copyright 2008, Blender Foundation | www.bigbuckbunny.org, giấy phép CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/).",
+      "director": ["Sacha Goedegebure"],
+      "category": [{ "name": "Hoạt hình", "slug": "hoat-hinh" }, { "name": "Hài hước", "slug": "hai-huoc" }],
+      "country": [{ "name": "Hà Lan", "slug": "ha-lan" }],
+      "episodes": [{ "server_name": "4K · DASH", "server_data": [{ "name": "Full", "link_m3u8": "https://dash.akamaized.net/akamai/bbb_30fps/bbb_30fps.mpd" }] }]
+    }
+  ],
+  "pagination": { "currentPage": 1, "totalPages": 1, "totalItems": 2 }
+}

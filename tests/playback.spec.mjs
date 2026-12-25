@@ -111,3 +111,35 @@ for (const [name, file] of [['MPEG-DASH', 'manifest.mpd'], ['WebM', 'sample.webm
     await expect.poll(() => video.evaluate(video => video.currentTime)).toBeGreaterThan(0.15);
   });
 }
+
+test('HLS nhiều độ phân giải mặc định phát bản cao nhất và cho đổi tay', async ({ page }) => {
+  await setup(page, { playback: 'hls' });
+  const variants = [[1280, 720, 3e6], [3840, 2160, 2e7], [2560, 1440, 1e7], [1920, 1080, 6e6]];
+  const requested = [];
+  await page.route('https://phimapi.com/phim/**', route => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ movie: movies[0], episodes: [{ server_name: 'Vietsub', server_data: [{ name: '1', link_m3u8: 'https://media.film.test/master.m3u8' }] }] }) }));
+  await page.route('https://media.film.test/master.m3u8', route => route.fulfill({ contentType: 'application/vnd.apple.mpegurl', headers: { 'access-control-allow-origin': '*' }, body: '#EXTM3U\n' + variants.map(([w, h, b]) => `#EXT-X-STREAM-INF:BANDWIDTH=${b},RESOLUTION=${w}x${h},CODECS="avc1.64000a,mp4a.40.2"\n${h}/stream.m3u8\n`).join('') }));
+  page.on('request', request => { const height = request.url().match(/film\.test\/(\d+)\/.*\.ts$/)?.[1]; if (height) requested.push(height); });
+  await page.goto('/watch/phimapi/cau-chuyen-1');
+  const video = page.locator('video');
+  await expect.poll(() => video.evaluate(v => v.readyState), { timeout: 20000 }).toBeGreaterThanOrEqual(2);
+  const quality = page.locator('#quality-select');
+  await expect(quality).toHaveValue('max');
+  await expect(quality.locator('option')).toHaveText(['Cao nhất (4K)', 'Tự động theo mạng', '4K', '2K', '1080p', '720p']);
+  expect([...new Set(requested)]).toEqual(['2160']);
+  await quality.selectOption('720');
+  await expect.poll(() => requested.includes('720')).toBe(true);
+  await expect(page.locator('#player-status')).not.toHaveAttribute('data-error', 'true');
+});
+
+test('mục 4K liệt kê phim giấy phép mở và mở đúng nguồn phát', async ({ page }) => {
+  await setup(page);
+  let source;
+  await page.route('https://storage.googleapis.com/shaka-demo-assets/**', route => { source = route.request().url(); return route.abort(); });
+  await page.goto('/explore?type=4k');
+  await expect(page.locator('.main-nav .active')).toHaveText('4K');
+  await expect(page.locator('.movie-title')).toHaveText(['Sintel', 'Big Buck Bunny']);
+  await page.goto('/movie/open/sintel');
+  await expect(page.locator('.overview')).toContainText('CC BY 3.0');
+  await page.getByRole('link', { name: 'Bắt đầu xem' }).click();
+  await expect.poll(() => source).toContain('/sintel/dash.mpd');
+});

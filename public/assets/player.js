@@ -40,33 +40,54 @@ function loadShaka() {
   });
   return playerScript;
 }
-export function hlsVariantUrl(manifest, baseUrl) {
+const QUALITY_TIERS = [[2160, '4K'], [1440, '2K'], [1080, '1080p'], [720, '720p'], [480, '480p'], [360, '360p']];
+export function qualityLabel(width, height) {
+  // Phim màn ảnh rộng bị cắt chiều cao (3840×1600 vẫn là 4K) nên phải xét cả chiều rộng.
+  const lines = Math.max(height || 0, (width || 0) * 9 / 16);
+  return QUALITY_TIERS.find(([tier]) => lines >= tier * 0.9)?.[1] || `${height}p`;
+}
+const byQualityDesc = (a, b) => (b.width || 0) * (b.height || 0) - (a.width || 0) * (a.height || 0) || (b.bandwidth || 0) - (a.bandwidth || 0);
+export function bestVariantTrack(tracks, height) {
+  const language = tracks.find(track => track.active)?.language;
+  const sameLanguage = tracks.filter(track => track.language === language);
+  return (sameLanguage.length ? sameLanguage : tracks)
+    .filter(track => !height || track.height === height)
+    .sort(byQualityDesc)[0];
+}
+export function hlsVariantUrls(manifest, baseUrl) {
   const lines = String(manifest).split(/\r?\n/);
+  const variants = [];
   for (let index = 0; index < lines.length; index += 1) {
-    if (!lines[index].trim().startsWith('#EXT-X-STREAM-INF')) continue;
+    const info = lines[index].trim();
+    if (!info.startsWith('#EXT-X-STREAM-INF')) continue;
     for (let next = index + 1; next < lines.length; next += 1) {
       const value = lines[next].trim();
       if (!value) continue;
       if (value.startsWith('#')) break;
-      try { return new URL(value, baseUrl).href; } catch { return null; }
+      const [, width, height] = info.match(/[:,]RESOLUTION=(\d+)x(\d+)/) || [];
+      const bandwidth = info.match(/[:,]BANDWIDTH=(\d+)/)?.[1];
+      try { variants.push({ url: new URL(value, baseUrl).href, width: Number(width), height: Number(height), bandwidth: Number(bandwidth) }); } catch { /* Bỏ qua URL hỏng. */ }
+      break;
     }
   }
-  return null;
+  return [...new Set(variants.sort(byQualityDesc).map(variant => variant.url))];
 }
 async function loadHlsWithVariantFallback(localPlayer, url, isCurrent) {
   try {
     await localPlayer.load(url);
-    return url;
   } catch (error) {
     if (!isCurrent() || error?.code !== 4032) throw error;
     const response = await fetch(url, { credentials: 'omit' });
     if (!response.ok) throw error;
-    const variant = hlsVariantUrl(await response.text(), url);
-    if (!isCurrent() || !variant || variant === url) throw error;
-    message('Đang thử biến thể HLS tương thích…');
-    await localPlayer.unload();
-    await localPlayer.load(variant);
-    return variant;
+    const variants = hlsVariantUrls(await response.text(), url).filter(variant => variant !== url);
+    for (const variant of variants) {
+      if (!isCurrent()) throw error;
+      message('Đang thử biến thể HLS tương thích…');
+      await localPlayer.unload();
+      try { await localPlayer.load(variant); return; }
+      catch (variantError) { if (variantError?.code !== 4032) throw variantError; }
+    }
+    throw error;
   }
 }
 function playerErrorMessage(error) {
@@ -215,7 +236,8 @@ export async function mountPlayer(id, url, resume, onProgress, subtitlesJson, on
       player = localPlayer;
       await localPlayer.attach(element);
       if (generation !== playerGeneration) return;
-      localPlayer.configure({ streaming: { bufferingGoal: 20, rebufferingGoal: 2 }, abr: { enabled: true } });
+      // Ước lượng băng thông rất cao để Shaka tải bản nét nhất ngay từ segment đầu tiên.
+      localPlayer.configure({ streaming: { bufferingGoal: 40, rebufferingGoal: 2 }, abr: { enabled: false, useNetworkInformation: false, defaultBandwidthEstimate: 1e9 } });
       let loaded = false;
       listen(localPlayer, 'error', event => { if (loaded && event.detail?.severity === 2) fail(event.detail); });
       await loadHlsWithVariantFallback(localPlayer, url, () => generation === playerGeneration);
@@ -245,23 +267,34 @@ export async function mountPlayer(id, url, resume, onProgress, subtitlesJson, on
 }
 function populateTracks(localPlayer, listen) {
   const quality = document.getElementById('quality-select');
+  const applyQuality = clearBuffer => {
+    const auto = quality?.value === 'auto';
+    localPlayer.configure({ abr: { enabled: auto } });
+    if (auto) return;
+    const track = bestVariantTrack(localPlayer.getVariantTracks(), Number(quality?.value) || undefined);
+    if (track && !track.active) localPlayer.selectVariantTrack(track, clearBuffer);
+  };
   if (quality) {
-    const heights = [...new Set(localPlayer.getVariantTracks().map(t => t.height).filter(Boolean))].sort((a,b) => b-a);
-    quality.replaceChildren(new Option('Tự động', 'auto'), ...heights.map(h => new Option(`${h}p`, String(h))));
-    quality.disabled = !heights.length;
-    const onChange = () => {
-      const auto = quality.value === 'auto';
-      localPlayer.configure({ abr: { enabled: auto } });
-      if (!auto) { const tracks = localPlayer.getVariantTracks().filter(t => t.height === Number(quality.value)); const track = tracks.find(t => t.active) || tracks[0]; if (track) localPlayer.selectVariantTrack(track, true); }
-    };
-    quality.onchange = onChange;
+    const sorted = localPlayer.getVariantTracks().filter(t => t.height).sort(byQualityDesc);
+    const labels = sorted.map(t => qualityLabel(t.width, t.height));
+    const tracks = sorted.filter((_, index) => labels.indexOf(labels[index]) === index);
+    const selected = quality.value;
+    quality.replaceChildren(
+      new Option(tracks.length ? `Cao nhất (${qualityLabel(tracks[0].width, tracks[0].height)})` : 'Cao nhất / gốc', 'max'),
+      new Option('Tự động theo mạng', 'auto'),
+      ...tracks.map(t => new Option(qualityLabel(t.width, t.height), String(t.height))));
+    // Danh sách được dựng lại sau khi nạp phụ đề; giữ lựa chọn người xem vừa đổi.
+    quality.value = [...quality.options].some(option => option.value === selected) ? selected : 'max';
+    quality.disabled = tracks.length < 2;
+    quality.onchange = () => applyQuality(true);
   }
+  applyQuality(false);
   const audio = document.getElementById('audio-select');
   if (audio) {
     const languages = [...new Set(localPlayer.getVariantTracks().map(t => t.language).filter(Boolean))];
     audio.replaceChildren(...(languages.length ? languages.map(lang => new Option(lang === 'vi' ? 'Tiếng Việt' : lang === 'en' ? 'Tiếng Anh' : lang, lang)) : [new Option('Âm thanh gốc', '')]));
     audio.disabled = languages.length < 2;
-    audio.onchange = () => localPlayer.selectAudioLanguage(audio.value);
+    audio.onchange = () => { localPlayer.selectAudioLanguage(audio.value); applyQuality(true); };
   }
   const captions = document.getElementById('caption-select');
   if (captions) {

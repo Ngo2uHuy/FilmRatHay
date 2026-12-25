@@ -64,6 +64,7 @@ pub fn Header() -> impl IntoView {
                 Some("single") => "single",
                 Some("series") => "series",
                 Some("anime") => "anime",
+                Some("4k") => "4k",
                 _ => "home",
             }
         } else if path == "/" {
@@ -88,6 +89,7 @@ pub fn Header() -> impl IntoView {
                     <A href="/explore?type=single" attr:class=move || if active.get() == "single" { "nav-link active" } else { "nav-link" }>"Phim lẻ"</A>
                     <A href="/explore?type=series" attr:class=move || if active.get() == "series" { "nav-link active" } else { "nav-link" }>"Phim bộ"</A>
                     <A href="/explore?type=anime" attr:class=move || if active.get() == "anime" { "nav-link active" } else { "nav-link" }>"Anime"</A>
+                    <A href="/explore?type=4k" attr:class=move || if active.get() == "4k" { "nav-link active" } else { "nav-link" }>"4K"</A>
                     <A href="/football" attr:class=move || if active.get() == "football" { "nav-link active" } else { "nav-link" }>"Bóng đá"</A>
                 </nav>
                 <div class="header-tools">
@@ -108,7 +110,7 @@ pub fn Header() -> impl IntoView {
                 </div>
             </div>
             <nav class="mobile-nav" aria-label="Danh mục phim">
-                <A href="/" attr:class=move || if active.get()=="home" {"active"}else{""}>"Khám phá"</A><A href="/explore?type=single" attr:class=move || if active.get()=="single" {"active"}else{""}>"Phim lẻ"</A><A href="/explore?type=series" attr:class=move || if active.get()=="series" {"active"}else{""}>"Phim bộ"</A><A href="/explore?type=anime" attr:class=move || if active.get()=="anime" {"active"}else{""}>"Anime"</A><A href="/football" attr:class=move || if active.get()=="football" {"active"}else{""}>"Bóng đá"</A><A href="/library" attr:class=move || if active.get()=="library" {"active"}else{""}>"Của tôi"</A>
+                <A href="/" attr:class=move || if active.get()=="home" {"active"}else{""}>"Khám phá"</A><A href="/explore?type=single" attr:class=move || if active.get()=="single" {"active"}else{""}>"Phim lẻ"</A><A href="/explore?type=series" attr:class=move || if active.get()=="series" {"active"}else{""}>"Phim bộ"</A><A href="/explore?type=anime" attr:class=move || if active.get()=="anime" {"active"}else{""}>"Anime"</A><A href="/explore?type=4k" attr:class=move || if active.get()=="4k" {"active"}else{""}>"4K"</A><A href="/football" attr:class=move || if active.get()=="football" {"active"}else{""}>"Bóng đá"</A><A href="/library" attr:class=move || if active.get()=="library" {"active"}else{""}>"Của tôi"</A>
             </nav>
         </header>
     }

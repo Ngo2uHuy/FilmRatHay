@@ -136,6 +136,10 @@ fn listing_href(listing: &Listing, page: u32) -> String {
             query.append_pair("type", "anime");
             "/explore"
         }
+        Listing::Uhd => {
+            query.append_pair("type", "4k");
+            "/explore"
+        }
         Listing::New => "/explore",
     };
     query.append_pair("page", &page.max(1).to_string());
@@ -280,6 +284,7 @@ pub fn Explore() -> impl IntoView {
                 Some("single") => Listing::Movies,
                 Some("series") => Listing::Series,
                 Some("anime") => Listing::Anime,
+                Some("4k") => Listing::Uhd,
                 _ => Listing::New,
             }
         }
@@ -297,6 +302,7 @@ pub fn Explore() -> impl IntoView {
         Listing::Movies => "Điện ảnh, trọn vẹn trong một tập".into(),
         Listing::Series => "Những câu chuyện dài hơi".into(),
         Listing::Anime => "Thế giới của trí tưởng tượng".into(),
+        Listing::Uhd => "Phim 4K, nét đến từng khung hình".into(),
         Listing::Genre(slug) => match slug.as_str() {
             "hanh-dong" => "Bùng nổ cùng hành động",
             "tinh-cam" => "Chạm đến những trái tim",
@@ -322,7 +328,7 @@ pub fn Explore() -> impl IntoView {
     });
     view! {
         <div class="page-shell page-top explore-page"><div class="page-heading"><p class="eyebrow">"FIND YOUR NEXT FAVORITE"</p><h1>{move || heading.get()}<span class="heading-dot">"."</span></h1><p>"Có những thước phim đang đợi đúng người xem. Có thể là bạn."</p></div>
-            <div class="filter-bar"><div class="filter-tabs"><A href="/explore" attr:class="filter-tab">"Tất cả"</A><A href="/explore?type=single" attr:class="filter-tab">"Phim lẻ"</A><A href="/explore?type=series" attr:class="filter-tab">"Phim bộ"</A><A href="/explore?type=anime" attr:class="filter-tab">"Hoạt hình"</A></div><div class="filter-controls"><select aria-label="Lọc theo thể loại" on:change=move |event| { let slug = event_target_value(&event); navigate(&if slug.is_empty() { "/explore".into() } else { listing_href(&Listing::Genre(slug), 1) }, Default::default()); }><option value="">"Thể loại"</option><option value="hanh-dong">"Hành động"</option><option value="tinh-cam">"Tình cảm"</option><option value="kinh-di">"Kinh dị"</option><option value="hai-huoc">"Hài hước"</option><option value="vien-tuong">"Viễn tưởng"</option><option value="tam-ly">"Tâm lý"</option><option value="tai-lieu">"Tài liệu"</option></select><button class="source-chip" on:click=move |_| app.settings_open.set(true)><span class="live-dot"/>{move || if matches!(listing.get(), Listing::Search(_)) { "Mọi nguồn" } else { app.preferences.get().provider.label() }}</button></div></div>
+            <div class="filter-bar"><div class="filter-tabs"><A href="/explore" attr:class="filter-tab">"Tất cả"</A><A href="/explore?type=single" attr:class="filter-tab">"Phim lẻ"</A><A href="/explore?type=series" attr:class="filter-tab">"Phim bộ"</A><A href="/explore?type=anime" attr:class="filter-tab">"Hoạt hình"</A><A href="/explore?type=4k" attr:class="filter-tab">"4K"</A></div><div class="filter-controls"><select aria-label="Lọc theo thể loại" on:change=move |event| { let slug = event_target_value(&event); navigate(&if slug.is_empty() { "/explore".into() } else { listing_href(&Listing::Genre(slug), 1) }, Default::default()); }><option value="">"Thể loại"</option><option value="hanh-dong">"Hành động"</option><option value="tinh-cam">"Tình cảm"</option><option value="kinh-di">"Kinh dị"</option><option value="hai-huoc">"Hài hước"</option><option value="vien-tuong">"Viễn tưởng"</option><option value="tam-ly">"Tâm lý"</option><option value="tai-lieu">"Tài liệu"</option></select><button class="source-chip" on:click=move |_| app.settings_open.set(true)><span class="live-dot"/>{move || if matches!(listing.get(), Listing::Search(_)) { "Mọi nguồn" } else { if listing.get() == Listing::Uhd { Provider::Open } else { app.preferences.get().provider }.label() }}</button></div></div>
             {move || catalog.get().and_then(Result::ok).map(|catalog| catalog.notices.into_iter().map(|notice| view! { <p class="source-notice" role="status">{notice}</p> }).collect_view())}
             {move || match catalog.get() {
                 None => view! { <Skeleton/> }.into_any(),
