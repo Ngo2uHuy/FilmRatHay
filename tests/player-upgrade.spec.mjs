@@ -120,3 +120,47 @@ test('rời trang xem hủy đếm ngược và listener player',async({page})=>
   await expect(page.locator('video')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test('đổi server giữ đúng tập và vị trí đang xem',async({page})=>{
+  await setup(page);
+  const episode=name=>({name,link_m3u8:'https://media.film.test/sample.mp4'});
+  await page.route('https://phimapi.com/phim/**',route=>route.fulfill({contentType:'application/json',body:JSON.stringify({movie:movies[0],episodes:[{server_name:'Vietsub',server_data:['1','2','3'].map(episode)},{server_name:'Lồng tiếng',server_data:['2','3'].map(episode)}]})}));
+  await page.goto('/watch/phimapi/cau-chuyen-1?server=0&episode=1');
+  const video=page.locator('video');
+  await expect.poll(()=>video.evaluate(v=>v.readyState)).toBeGreaterThanOrEqual(2);
+  await video.evaluate(v=>{v.pause();v.currentTime=12;});
+  await page.getByRole('combobox',{name:'Chọn server'}).selectOption('1');
+  await expect(page).toHaveURL(/server=1&episode=0/);
+  await expect(page.locator('.watch-episodes .active')).toHaveText('Tập 2');
+  await expect.poll(()=>video.evaluate(v=>v.readyState)).toBeGreaterThanOrEqual(2);
+  await expect.poll(()=>video.evaluate(v=>v.currentTime)).toBeGreaterThanOrEqual(11.5);
+});
+
+async function openVariants(page){
+  await setup(page,{playback:'hls'});
+  const requested=[];page.on('request',request=>{const height=request.url().match(/film\.test\/(\d+)\/.*\.ts$/)?.[1];if(height)requested.push(height);});
+  await page.route('https://phimapi.com/phim/**',route=>route.fulfill({contentType:'application/json',body:JSON.stringify({movie:movies[0],episodes:[{server_name:'Vietsub',server_data:[{name:'1',link_m3u8:'https://media.film.test/master.m3u8'}]}]})}));
+  await page.route('https://media.film.test/master.m3u8',route=>route.fulfill({contentType:'application/vnd.apple.mpegurl',headers:{'access-control-allow-origin':'*'},body:'#EXTM3U\n'+[[1280,720,3e6],[3840,2160,2e7],[1920,1080,6e6]].map(([w,h,b])=>`#EXT-X-STREAM-INF:BANDWIDTH=${b},RESOLUTION=${w}x${h},CODECS="avc1.64000a,mp4a.40.2"\n${h}/stream.m3u8\n`).join('')}));
+  await page.goto('/watch/phimapi/cau-chuyen-1');
+  const video=page.locator('video');
+  await expect.poll(()=>video.evaluate(v=>v.readyState),{timeout:20000}).toBeGreaterThanOrEqual(2);
+  await video.evaluate(async v=>{v.muted=true;await v.play();});
+  // Shaka tự tua tới khung đầu tiên; player bỏ qua các lần chờ trong 2 giây sau khi tua.
+  await expect.poll(()=>video.evaluate(v=>v.currentTime)).toBeGreaterThan(2.6);
+  return {requested,stall:()=>video.evaluate(v=>{for(let i=0;i<3;i++)v.dispatchEvent(new Event('waiting'));})};
+}
+
+test('đứng hình nhiều lần thì chuyển từ cao nhất sang tự động',async({page})=>{
+  const {requested,stall}=await openVariants(page);
+  const quality=page.locator('#quality-select');await expect(quality).toHaveValue('max');
+  await stall();await expect(quality).toHaveValue('auto');
+  await expect(page.locator('#player-status')).not.toHaveAttribute('data-error','true');
+  expect(requested[0]).toBe('2160');
+});
+
+test('chất lượng người xem tự chọn không bị hạ khi đứng hình',async({page})=>{
+  const {stall}=await openVariants(page);
+  const quality=page.locator('#quality-select');
+  await quality.selectOption('1080');await stall();await expect(quality).toHaveValue('1080');
+  await quality.selectOption('max');await stall();await expect(quality).toHaveValue('max');
+});

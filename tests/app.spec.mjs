@@ -6,7 +6,7 @@ test('trang chủ responsive, ảnh lazy và không tải media player sớm', a
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   const playerRequests = [];
-  page.on('request', request => { if (/(shaka-player|mqtt\.min\.js|assets\/chat\.js)/.test(request.url())) playerRequests.push(request.url()); });
+  page.on('request', request => { if (/(shaka-player|mqtt\.min|assets\/chat\.js)/.test(request.url())) playerRequests.push(request.url()); });
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Những Ngày Rực Rỡ', exact: true })).toBeVisible();
   await expect(page.locator('.movie-card')).toHaveCount(12);

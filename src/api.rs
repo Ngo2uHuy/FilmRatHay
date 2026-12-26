@@ -1,5 +1,6 @@
 use crate::model::{Catalog, MovieDetail, Provider, normalize_catalog, normalize_detail};
 use gloo_net::http::Request;
+use leptos::prelude::{RwSignal, Update};
 use serde_json::{Value, json};
 use wasm_bindgen::prelude::*;
 use web_sys::AbortController;
@@ -8,8 +9,12 @@ use web_sys::AbortController;
 extern "C" {
     #[wasm_bindgen(catch, js_name = cacheGet)]
     async fn cache_get(key: &str) -> Result<JsValue, JsValue>;
+    #[wasm_bindgen(catch, js_name = cacheStale)]
+    async fn cache_stale(key: &str) -> Result<JsValue, JsValue>;
     #[wasm_bindgen(catch, js_name = cachePut)]
     async fn cache_put(key: &str, value: &str, ttl: u32) -> Result<(), JsValue>;
+    #[wasm_bindgen(catch, js_name = takePrefetch)]
+    async fn take_prefetch(url: &str) -> Result<JsValue, JsValue>;
     #[wasm_bindgen(catch, js_name = cacheDelete)]
     async fn cache_delete(key: &str) -> Result<(), JsValue>;
 }
@@ -17,6 +22,9 @@ extern "C" {
 pub(crate) async fn invalidate(url: &str) {
     let _ = cache_delete(url).await;
 }
+
+const CATALOG_TTL: u32 = 300;
+const MAX_BODY: usize = 3_000_000;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Listing {
@@ -63,12 +71,29 @@ pub fn list_url(provider: Provider, listing: &Listing, page: u32) -> Result<Stri
     Ok(url.into())
 }
 
+fn cached_value(cached: Result<JsValue, JsValue>) -> Option<Value> {
+    serde_json::from_str(&cached.ok()?.as_string()?).ok()
+}
+
 pub(crate) async fn get(url: &str, ttl: u32) -> Result<Value, String> {
-    if let Ok(cached) = cache_get(url).await
-        && let Some(json) = cached.as_string()
-        && let Ok(value) = serde_json::from_str(&json)
-    {
+    if let Some(value) = cached_value(cache_get(url).await) {
         return Ok(value);
+    }
+    let (body, value) = request(url).await?;
+    // Cache is best effort: private mode/quota failures must not break playback.
+    let cache_key = url.to_string();
+    wasm_bindgen_futures::spawn_local(async move {
+        let _ = cache_put(&cache_key, &body, ttl).await;
+    });
+    Ok(value)
+}
+
+async fn request(url: &str) -> Result<(String, Value), String> {
+    if let Some(body) = take_prefetch(url).await.ok().and_then(|v| v.as_string())
+        && body.len() <= MAX_BODY
+        && let Ok(value) = serde_json::from_str(&body)
+    {
+        return Ok((body, value));
     }
     let controller = AbortController::new().map_err(|_| "Trình duyệt không hỗ trợ hủy request.")?;
     let timeout_controller = controller.clone();
@@ -85,17 +110,46 @@ pub(crate) async fn get(url: &str, ttl: u32) -> Result<Value, String> {
         .await
         .map_err(|_| "Không đọc được dữ liệu nguồn.")?;
     drop(timeout);
-    if body.len() > 3_000_000 {
+    if body.len() > MAX_BODY {
         return Err("Dữ liệu nguồn vượt giới hạn cho phép.".into());
     }
     let value =
         serde_json::from_str(&body).map_err(|_| "API trả dữ liệu không phải JSON hợp lệ.")?;
-    // Cache is best effort: private mode/quota failures must not break playback.
-    let cache_key = url.to_string();
+    Ok((body, value))
+}
+
+/// Trả ngay danh mục đã lưu dù hết hạn, rồi tải bản mới ở nền. `updated` chỉ tăng khi danh mục
+/// thật sự đổi và bản mới đã nằm trong cache, nên lần đọc lại không tạo vòng lặp tải.
+pub async fn catalog_cached(
+    provider: Provider,
+    listing: Listing,
+    page: u32,
+    updated: RwSignal<u32>,
+) -> Result<Catalog, String> {
+    if provider == Provider::Open || listing == Listing::Uhd {
+        return catalog(provider, listing, page).await;
+    }
+    let url = list_url(provider, &listing, page)?;
+    if let Some(value) = cached_value(cache_get(&url).await) {
+        return normalize_catalog(&value, provider);
+    }
+    let stale = cached_value(cache_stale(&url).await)
+        .and_then(|value| normalize_catalog(&value, provider).ok());
+    let Some(stale) = stale else {
+        return catalog(provider, listing, page).await;
+    };
+    let shown = stale.clone();
     wasm_bindgen_futures::spawn_local(async move {
-        let _ = cache_put(&cache_key, &body, ttl).await;
+        if let Ok((body, value)) = request(&url).await
+            && let Ok(fresh) = normalize_catalog(&value, provider)
+        {
+            let _ = cache_put(&url, &body, CATALOG_TTL).await;
+            if fresh != shown && cached_value(cache_get(&url).await).is_some() {
+                let _ = updated.try_update(|version| *version += 1);
+            }
+        }
     });
-    Ok(value)
+    Ok(stale)
 }
 
 pub async fn catalog(provider: Provider, listing: Listing, page: u32) -> Result<Catalog, String> {
@@ -103,7 +157,7 @@ pub async fn catalog(provider: Provider, listing: Listing, page: u32) -> Result<
         return normalize_catalog(&open_movies(), Provider::Open);
     }
     let url = list_url(provider, &listing, page)?;
-    normalize_catalog(&get(&url, 300).await?, provider)
+    normalize_catalog(&get(&url, CATALOG_TTL).await?, provider)
 }
 
 pub async fn search_all(keyword: String, page: u32) -> Result<Catalog, String> {
@@ -185,7 +239,11 @@ pub async fn detail(provider: Provider, slug: String) -> Result<MovieDetail, Str
     };
     let mut url = url::Url::parse(base).unwrap();
     url.path_segments_mut().unwrap().pop_if_empty().push(&slug);
-    normalize_detail(&get(url.as_str(), 120).await?, provider)
+    let value = match get(url.as_str(), 120).await {
+        Ok(value) => value,
+        Err(error) => cached_value(cache_stale(url.as_str()).await).ok_or(error)?,
+    };
+    normalize_detail(&value, provider)
 }
 
 #[cfg(test)]

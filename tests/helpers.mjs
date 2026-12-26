@@ -15,7 +15,7 @@ const poster = index => `<svg xmlns="http://www.w3.org/2000/svg" width="800" hei
 
 async function setup(page, { fail = false, playback = 'mp4', chatBus = new Set(), realRelay = false } = {}) {
   if(!realRelay){
-    await page.route('**/assets/mqtt.min.js',route=>route.fulfill({contentType:'application/javascript',body:readFileSync(new URL('./fixtures/mqtt-client.js',import.meta.url))}));
+    await page.route('**/assets/mqtt.min*.js',route=>route.fulfill({contentType:'application/javascript',body:readFileSync(new URL('./fixtures/mqtt-client.js',import.meta.url))}));
     await page.routeWebSocket('wss://relay.film.test/**',socket=>{chatBus.add(socket);socket.onClose(()=>chatBus.delete(socket));socket.onMessage(payload=>{for(const peer of chatBus)if(peer.url()===socket.url())peer.send(payload);});});
   }
   await page.route('https://www.thesportsdb.com/**', route => {

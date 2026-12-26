@@ -2,6 +2,7 @@ use crate::model::{Movie, Provider};
 use gloo_storage::{LocalStorage, Storage};
 use leptos::prelude::*;
 use serde::{Deserialize, Serialize};
+use std::collections::HashSet;
 use wasm_bindgen::prelude::*;
 
 const LIBRARY_KEY: &str = "filmrathay.library.v1";
@@ -80,6 +81,28 @@ impl Library {
             true
         }
     }
+    /// Đổi server vẫn xem tiếp được vì cùng tên tập; thứ tự tập có thể khác nhau giữa các server.
+    pub fn resume_position(
+        &self,
+        movie: &Movie,
+        server: usize,
+        episode: usize,
+        episode_name: &str,
+    ) -> f64 {
+        self.history
+            .iter()
+            .find(|p| {
+                p.movie.key() == movie.key()
+                    && p.percent() < 95.0
+                    && if p.server == server {
+                        p.episode == episode
+                    } else {
+                        p.episode_name == episode_name
+                    }
+            })
+            .map(|p| p.position)
+            .unwrap_or(0.0)
+    }
     pub fn update_progress(&mut self, progress: Progress) {
         if !progress.position.is_finite()
             || !progress.duration.is_finite()
@@ -122,6 +145,7 @@ impl Default for Preferences {
 #[derive(Clone, Copy)]
 pub struct AppState {
     pub library: RwSignal<Library>,
+    pub saved_keys: Memo<HashSet<String>>,
     pub preferences: RwSignal<Preferences>,
     pub settings_open: RwSignal<bool>,
     pub toast: RwSignal<String>,
@@ -130,8 +154,12 @@ pub struct AppState {
 
 impl AppState {
     pub fn load() -> Self {
+        let library = RwSignal::new(LocalStorage::get::<Library>(LIBRARY_KEY).unwrap_or_default());
         Self {
-            library: RwSignal::new(LocalStorage::get::<Library>(LIBRARY_KEY).unwrap_or_default()),
+            library,
+            saved_keys: Memo::new(move |_| {
+                library.with(|library| library.saved.iter().map(Movie::key).collect())
+            }),
             preferences: RwSignal::new(
                 LocalStorage::get::<Preferences>(SETTINGS_KEY).unwrap_or_default(),
             ),
@@ -161,7 +189,11 @@ impl AppState {
     }
     pub fn persist(self) {
         Effect::new(move |_| {
-            if LocalStorage::set(LIBRARY_KEY, self.library.get()).is_err() {
+            if self
+                .library
+                .with(|library| LocalStorage::set(LIBRARY_KEY, library))
+                .is_err()
+            {
                 self.storage_error.set(true);
             }
         });
@@ -219,5 +251,26 @@ mod tests {
             ..Default::default()
         });
         assert_eq!(library.history[0].percent(), 25.0);
+    }
+    #[test]
+    fn resume_follows_episode_name_across_servers() {
+        let movie = Movie {
+            slug: "phim".into(),
+            ..Default::default()
+        };
+        let mut library = Library::default();
+        library.update_progress(Progress {
+            movie: movie.clone(),
+            episode_name: "2".into(),
+            server: 0,
+            episode: 1,
+            position: 30.0,
+            duration: 120.0,
+            ..Default::default()
+        });
+        assert_eq!(library.resume_position(&movie, 0, 1, "2"), 30.0);
+        assert_eq!(library.resume_position(&movie, 1, 0, "2"), 30.0);
+        assert_eq!(library.resume_position(&movie, 1, 1, "3"), 0.0);
+        assert_eq!(library.resume_position(&movie, 0, 0, "2"), 0.0);
     }
 }

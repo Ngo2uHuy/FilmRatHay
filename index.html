@@ -12,25 +12,52 @@
     <meta property="og:site_name" content="FilmRatHay" />
     <meta property="og:title" content="FilmRatHay · Một thế giới, ngàn thước phim" />
     <meta property="og:description" content="Khám phá phim lẻ, phim bộ, anime và bóng đá trên FilmRatHay." />
-    <meta property="og:image" content="/assets/og-cover.svg" />
+    <meta property="og:image" content="/assets/og-cover.png" />
     <meta property="og:image:alt" content="FilmRatHay — Một thế giới, ngàn thước phim" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="FilmRatHay · Một thế giới, ngàn thước phim" />
     <meta name="twitter:description" content="Khám phá phim lẻ, phim bộ, anime và bóng đá trên FilmRatHay." />
-    <meta name="twitter:image" content="/assets/og-cover.svg" />
+    <meta name="twitter:image" content="/assets/og-cover.png" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <base href="/" />
-    <link rel="canonical" href="/" />
     <link data-trunk rel="copy-file" href="public/robots.txt" />
     <link data-trunk rel="copy-file" href="public/sitemap.xml" />
     <link data-trunk rel="copy-file" href="public/ads-config.js" />
     <link data-trunk rel="copy-file" href="public/ads.js" />
+    <script>
+      // Gọi API ngay khi đọc HTML, song song với việc tải WASM. URL phải khớp với src/api.rs.
+      (function () {
+        try {
+          var pending = (window.__frhPrefetch = new Map()), path = location.pathname, url;
+          var detail = path.match(/^\/(?:movie|watch)\/(phimapi|nguonc)\/([\w-]+)$/);
+          if (detail) url = (detail[1] === 'phimapi' ? 'https://phimapi.com/phim/' : 'https://phim.nguonc.com/api/film/') + detail[2];
+          else if (path === '/' && localStorage.getItem('filmrathay.cache.ready.v1') !== '1') {
+            var provider = (JSON.parse(localStorage.getItem('filmrathay.settings.v1')) || {}).provider || 'PhimApi';
+            url = { PhimApi: 'https://phimapi.com/danh-sach/phim-moi-cap-nhat?page=1&limit=24', NguonC: 'https://phim.nguonc.com/api/films/phim-moi-cap-nhat?page=1' }[provider];
+          }
+          if (!url) return;
+          if (path.indexOf('/watch/phimapi/') === 0) {
+            var preload = function (rel, href) { var link = document.createElement('link'); link.rel = rel; link.href = href; if (rel === 'preload') { link.as = 'script'; link.fetchPriority = 'low'; } document.head.appendChild(link); };
+            preload('modulepreload', '/assets/player.js');
+            // Safari phát HLS trực tiếp, không cần Shaka.
+            if (!/Apple/.test(navigator.vendor)) preload('preload', '/assets/shaka-player.hls.js');
+          }
+          var request = fetch(url, { signal: AbortSignal.timeout(10000) }).then(function (response) { return response.ok ? response.text() : null; }).catch(function () { return null; });
+          pending.set(url, { at: Date.now(), request: request });
+          if (path === '/') request.then(function (body) {
+            var hero = JSON.parse(body).items[0].thumb_url;
+            if (/^https:\/\//.test(hero)) { var image = new Image(); image.fetchPriority = 'high'; image.src = hero; }
+          }).catch(function () {});
+        } catch (error) { /* Không có prefetch thì ứng dụng tự gọi API như bình thường. */ }
+      })();
+    </script>
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"FilmRatHay","description":"Khám phá phim lẻ, phim bộ, anime và bóng đá.","inLanguage":"vi-VN","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"/search?q={search_term_string}"},"query-input":"required name=search_term_string"}}</script>
     <script src="/ads-config.js" defer></script>
     <script src="/ads.js" defer></script>
     <title>FilmRatHay · Một thế giới, ngàn thước phim</title>
     <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
     <link rel="preconnect" href="https://phimapi.com" crossorigin />
+    <link rel="preconnect" href="https://phimimg.com" />
     <link data-trunk rel="rust" data-wasm-opt="z" />
     <link data-trunk rel="css" href="public/style.css" />
     <link data-trunk rel="copy-dir" href="public/assets" />

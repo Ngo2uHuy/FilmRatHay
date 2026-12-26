@@ -30,17 +30,22 @@ export function disposeChat(id) {
 const memory = new Map();
 const MAX_CACHE = 40;
 const CACHE_READY = 'filmrathay.cache.ready.v1';
+const STALE_LIMIT = 7 * 24 * 3600 * 1000;
 function database() {
   if (!dbPromise) dbPromise = new Promise((resolve, reject) => {
-    const request = indexedDB.open('filmrathay-cache-v1', 1);
-    request.onupgradeneeded = () => request.result.createObjectStore('responses', { keyPath: 'key' });
+    // Tên mới thay vì nâng version: tab đang mở bản cũ sẽ chặn việc nâng cấp.
+    const request = indexedDB.open('filmrathay-cache-v2', 1);
+    request.onupgradeneeded = () => {
+      request.result.createObjectStore('responses', { keyPath: 'key' }).createIndex('expires', 'expires');
+      indexedDB.deleteDatabase('filmrathay-cache-v1');
+    };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
     request.onblocked = () => reject(new Error('Cache blocked'));
-  });
+  }).catch(error => { dbPromise = undefined; throw error; });
   return dbPromise;
 }
-export async function cacheGet(key) {
+async function cacheEntry(key) {
   let entry = memory.get(key);
   if (!entry) {
     // A fresh visitor cannot have an IndexedDB hit. Start the API request immediately.
@@ -52,10 +57,18 @@ export async function cacheGet(key) {
       request.onerror = () => reject(request.error);
     });
   }
-  if (!entry || entry.expires <= Date.now()) return null;
+  if (!entry) return null;
   memory.delete(key); memory.set(key, entry);
   while (memory.size > MAX_CACHE) memory.delete(memory.keys().next().value);
-  return entry.value;
+  return entry;
+}
+export async function cacheGet(key) {
+  const entry = await cacheEntry(key);
+  return entry && entry.expires > Date.now() ? entry.value : null;
+}
+export async function cacheStale(key) {
+  const entry = await cacheEntry(key);
+  return entry && entry.expires > Date.now() - STALE_LIMIT ? entry.value : null;
 }
 export async function cachePut(key, value, ttl) {
   if (value.length > 750000) return;
@@ -67,11 +80,17 @@ export async function cachePut(key, value, ttl) {
     const transaction = db.transaction('responses', 'readwrite');
     const store = transaction.objectStore('responses');
     store.put(entry);
-    const all = store.getAll();
-    all.onsuccess = () => {
-      const items = all.result.sort((a, b) => b.expires - a.expires);
-      for (const item of items.slice(MAX_CACHE)) store.delete(item.key);
-      for (const item of items.slice(0, MAX_CACHE)) if (item.expires < Date.now()) store.delete(item.key);
+    // Chỉ duyệt khóa theo hạn dùng, không đọc lại nội dung các bản ghi.
+    const index = store.index('expires');
+    const total = index.count();
+    total.onsuccess = () => {
+      let extra = total.result - MAX_CACHE;
+      const oldest = index.openKeyCursor();
+      oldest.onsuccess = () => {
+        const cursor = oldest.result;
+        if (!cursor || (extra <= 0 && cursor.key > Date.now() - STALE_LIMIT)) return;
+        store.delete(cursor.primaryKey); extra -= 1; cursor.continue();
+      };
     };
     transaction.oncomplete = () => { try { localStorage.setItem(CACHE_READY, '1'); } catch {} resolve(); };
     transaction.onerror = () => reject(transaction.error);
@@ -96,6 +115,49 @@ export async function cacheDelete(key) {
     tx.oncomplete = resolve; tx.onerror = () => reject(tx.error);
   });
 }
+// Request được gọi trước (script trong index.html hoặc khi người dùng sắp bấm vào phim).
+const PREFETCH_AGE = 30000;
+const prefetched = () => (window.__frhPrefetch ??= new Map());
+export async function takePrefetch(url) {
+  const entry = prefetched().get(url);
+  prefetched().delete(url);
+  return entry && Date.now() - entry.at < PREFETCH_AGE ? await entry.request : null;
+}
+function movieLink(target) {
+  const link = target instanceof Element ? target.closest('a[href^="/movie/"],a[href^="/watch/"]') : null;
+  const match = link && new URL(link.href).pathname.match(/^\/(movie|watch)\/(phimapi|nguonc|open)\/([\w-]+)$/);
+  return match && { page: match[1], provider: match[2], slug: match[3] };
+}
+function prefetchMovie({ page, provider, slug }) {
+  if (navigator.connection?.saveData) return;
+  if (page === 'watch') warmPlayer(provider);
+  if (provider === 'open' || location.pathname.endsWith(`/${provider}/${slug}`)) return;
+  const url = (provider === 'phimapi' ? 'https://phimapi.com/phim/' : 'https://phim.nguonc.com/api/film/') + slug;
+  const pending = prefetched();
+  for (const [key, entry] of pending) if (Date.now() - entry.at >= PREFETCH_AGE) pending.delete(key);
+  if (pending.has(url)) return;
+  const request = cacheGet(url).catch(() => null).then(async cached => {
+    if (cached) return cached;
+    const response = await fetch(url, { signal: AbortSignal.timeout(10000) });
+    if (!response.ok) return null;
+    const body = await response.text();
+    JSON.parse(body);
+    void cachePut(url, body, 120).catch(() => {});
+    return body;
+  }).catch(() => null);
+  pending.set(url, { at: Date.now(), request });
+}
+if (typeof document !== 'undefined') {
+  let hover;
+  document.addEventListener('pointerover', event => {
+    clearTimeout(hover);
+    if (event.pointerType !== 'mouse') return;
+    const movie = movieLink(event.target);
+    if (movie) hover = setTimeout(prefetchMovie, 80, movie);
+  }, { passive: true });
+  document.addEventListener('pointerdown', event => { const movie = movieLink(event.target); if (movie) prefetchMovie(movie); }, { passive: true });
+}
+
 export function kickoffLabel(milliseconds) {
   if (!Number.isFinite(milliseconds) || milliseconds <= 0) return 'Chờ cập nhật giờ';
   return new Intl.DateTimeFormat('vi-VN', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).format(milliseconds);
@@ -106,7 +168,8 @@ function loadPlayer() {
   if (!playerImport) playerImport = import(new URL('assets/player.js', document.baseURI).href).then(module => (playerModule = module)).catch(error => { playerImport = undefined; throw error; });
   return playerImport;
 }
-export function preparePlayer() { void loadPlayer().catch(() => {}); }
+function warmPlayer(provider) { void loadPlayer().then(module => module.warmPlayer(provider)).catch(() => {}); }
+export function preparePlayer() { warmPlayer(location.pathname.split('/')[2]); }
 export async function mountPlayer(...args) {
   const mount = ++playerMount;
   try {

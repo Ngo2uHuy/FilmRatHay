@@ -11,6 +11,7 @@ test('360px giữ điều hướng, CTA, player và chat trong khung', async ({ 
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   await page.goto('/watch/phimapi/cau-chuyen-1');
   await expect(page.locator('video')).toBeVisible();
+  await page.locator('.chat-panel').scrollIntoViewIfNeeded();
   await expect(page.locator('.chat-panel')).toHaveAttribute('data-connected','true');
   await expect(page.locator('.mascot')).toBeHidden();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);

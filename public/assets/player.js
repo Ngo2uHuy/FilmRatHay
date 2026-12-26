@@ -1,7 +1,7 @@
 // Loaded on demand for direct video playback.
 let player, video, playerGeneration = 0, playerCleanup;
 let playerDisposal = Promise.resolve();
-let playerScript;
+const playerScripts = {};
 let subtitleObjectUrl;
 let currentTextTrack;
 function message(text, isError = false) {
@@ -28,17 +28,24 @@ function mediaSettings() {
   try { return normalizeMediaSettings(JSON.parse(localStorage.getItem(MEDIA_SETTINGS_KEY))); }
   catch { return normalizeMediaSettings(); }
 }
-function loadShaka() {
-  if (window.shaka) return Promise.resolve();
-  if (!playerScript) playerScript = new Promise((resolve, reject) => {
+// Mỗi bản Shaka chỉ chứa một giao thức, nhẹ hơn bản đầy đủ khoảng 40%.
+const SHAKA_FILES = { hls: 'assets/shaka-player.hls.js', dash: 'assets/shaka-player.dash.js' };
+function loadShaka(protocol) {
+  playerScripts[protocol] ??= new Promise((resolve, reject) => {
     const script = document.createElement('script');
-    script.src = new URL('assets/shaka-player.compiled.js', document.baseURI).href;
+    script.src = new URL(SHAKA_FILES[protocol], document.baseURI).href;
     script.async = true;
-    script.onload = resolve;
-    script.onerror = () => { playerScript = null; script.remove(); reject(new Error('Không tải được video player.')); };
+    script.onload = () => { const shaka = window.shaka; shaka.polyfill.installAll(); resolve(shaka); };
+    script.onerror = () => { playerScripts[protocol] = undefined; script.remove(); reject(new Error('Không tải được video player.')); };
     document.head.append(script);
   });
-  return playerScript;
+  return playerScripts[protocol];
+}
+const nativeHls = element => Boolean(element.canPlayType('application/vnd.apple.mpegurl') && (/Apple/.test(navigator.vendor) || !window.MediaSource));
+export function warmPlayer(provider) {
+  const protocol = { phimapi: 'hls', open: 'dash' }[provider];
+  if (!protocol || (protocol === 'hls' && nativeHls(document.createElement('video')))) return;
+  void loadShaka(protocol).catch(() => {});
 }
 const QUALITY_TIERS = [[2160, '4K'], [1440, '2K'], [1080, '1080p'], [720, '720p'], [480, '480p'], [360, '360p']];
 export function qualityLabel(width, height) {
@@ -53,6 +60,15 @@ export function bestVariantTrack(tracks, height) {
   return (sameLanguage.length ? sameLanguage : tracks)
     .filter(track => !height || track.height === height)
     .sort(byQualityDesc)[0];
+}
+const STALL_WINDOW = 120000, MAX_STALLS = 3, LONG_STALL = 10000;
+export function recordStall(stalls, now) {
+  const recent = [...stalls.filter(time => now - time < STALL_WINDOW), now];
+  return { stalls: recent, downgrade: recent.length >= MAX_STALLS };
+}
+export function lowerVariantTrack(tracks) {
+  const active = tracks.find(track => track.active);
+  return active && tracks.filter(track => track.language === active.language && track.height < active.height).sort(byQualityDesc)[0];
 }
 export function hlsVariantUrls(manifest, baseUrl) {
   const lines = String(manifest).split(/\r?\n/);
@@ -128,6 +144,7 @@ export async function mountPlayer(id, url, resume, onProgress, subtitlesJson, on
   let autoPlayAttempted = false;
   let failed = false;
   let watchdog;
+  let stallTimer, stalls = [], started = false, lastSeek = 0;
   let nextTimer;
   const nextPanel = document.getElementById('next-up');
   const cancelNext = () => { clearInterval(nextTimer); nextTimer = undefined; if (nextPanel) nextPanel.hidden = true; };
@@ -199,8 +216,31 @@ export async function mountPlayer(id, url, resume, onProgress, subtitlesJson, on
   listen(element, 'timeupdate', () => { if (Date.now() - lastSaved >= 10000) { lastSaved = Date.now(); save(); } });
   listen(element, 'pause', save);
   listen(window, 'pagehide', save);
-  listen(element, 'playing', () => { cancelNext(); message(''); });
-  listen(element, 'waiting', () => message('Đang tải video…'));
+  const armWatchdog = () => { clearTimeout(watchdog); watchdog = setTimeout(() => fail(new Error('Video timeout')), 15000); };
+  // Chỉ hạ khi người xem đang để mặc định; lựa chọn thủ công luôn được giữ.
+  const downgrade = () => {
+    clearTimeout(stallTimer); stalls = [];
+    const quality = document.getElementById('quality-select');
+    if (generation !== playerGeneration || !player || !quality || quality.value !== 'max' || quality.dataset.chosen) return;
+    const lower = lowerVariantTrack(player.getVariantTracks());
+    if (!lower) return;
+    quality.value = 'auto';
+    player.selectVariantTrack(lower);
+    player.configure({ abr: { enabled: true } });
+    if (!started) armWatchdog();
+    message('Mạng yếu, đang chuyển sang chất lượng tự động…');
+  };
+  const watchStall = () => { clearTimeout(stallTimer); stallTimer = setTimeout(downgrade, LONG_STALL); };
+  listen(element, 'seeking', () => { lastSeek = Date.now(); });
+  listen(element, 'playing', () => { started = true; clearTimeout(stallTimer); cancelNext(); message(''); });
+  listen(element, 'waiting', () => {
+    message('Đang tải video…');
+    watchStall();
+    if (!started || element.seeking || Date.now() - lastSeek < 2000) return;
+    const result = recordStall(stalls, Date.now());
+    stalls = result.stalls;
+    if (result.downgrade) downgrade();
+  });
   listen(element, 'canplay', () => { clearTimeout(watchdog); message(''); });
   listen(element, 'loadedmetadata', () => { if (resume > 5 && Number.isFinite(element.duration) && resume < element.duration - 10) element.currentTime = resume; });
   listen(element, 'canplay', tryAutoPlay);
@@ -221,18 +261,16 @@ export async function mountPlayer(id, url, resume, onProgress, subtitlesJson, on
     },1000);
   });
   listen(element, 'error', () => fail(element.error));
-  watchdog = setTimeout(() => fail(new Error('Video timeout')), 15000);
-  playerCleanup = () => { clearTimeout(watchdog); cancelNext(); save(); cleanup.forEach(fn => fn()); };
+  armWatchdog();
+  playerCleanup = () => { clearTimeout(watchdog); clearTimeout(stallTimer); cancelNext(); save(); cleanup.forEach(fn => fn()); };
   try {
     const isHls = /\.m3u8(?:[?#]|$)/i.test(url);
     const isDash = /\.mpd(?:[?#]|$)/i.test(url);
-    const nativeHls = isHls && element.canPlayType('application/vnd.apple.mpegurl') && (/Apple/.test(navigator.vendor) || !window.MediaSource);
-    if ((isHls && !nativeHls) || isDash) {
-      await loadShaka();
+    if ((isHls && !nativeHls(element)) || isDash) {
+      const shaka = await loadShaka(isDash ? 'dash' : 'hls');
       if (generation !== playerGeneration) return;
-      window.shaka.polyfill.installAll();
-      if (!window.shaka.Player.isBrowserSupported()) throw new Error('Thiết bị chưa hỗ trợ player này. Hãy thử player nhúng.');
-      const localPlayer = new window.shaka.Player();
+      if (!shaka.Player.isBrowserSupported()) throw new Error('Thiết bị chưa hỗ trợ player này. Hãy thử player nhúng.');
+      const localPlayer = new shaka.Player();
       player = localPlayer;
       await localPlayer.attach(element);
       if (generation !== playerGeneration) return;
@@ -244,6 +282,7 @@ export async function mountPlayer(id, url, resume, onProgress, subtitlesJson, on
       if (generation !== playerGeneration) return;
       loaded = true;
       populateTracks(localPlayer, listen);
+      if (element.readyState < 3) watchStall();
       await tryAutoPlay();
       const subtitles = JSON.parse(subtitlesJson);
       for (const track of subtitles.slice(0, 8)) {
@@ -286,7 +325,7 @@ function populateTracks(localPlayer, listen) {
     // Danh sách được dựng lại sau khi nạp phụ đề; giữ lựa chọn người xem vừa đổi.
     quality.value = [...quality.options].some(option => option.value === selected) ? selected : 'max';
     quality.disabled = tracks.length < 2;
-    quality.onchange = () => applyQuality(true);
+    quality.onchange = () => { quality.dataset.chosen = 'true'; applyQuality(true); };
   }
   applyQuality(false);
   const audio = document.getElementById('audio-select');

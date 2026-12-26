@@ -110,7 +110,7 @@ pub struct MovieDetail {
     pub coming_soon: bool,
 }
 
-#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Catalog {
     pub movies: Vec<Movie>,
     pub page: u32,

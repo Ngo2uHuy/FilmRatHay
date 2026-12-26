@@ -105,3 +105,105 @@ test('module player tải lỗi không để giao diện kết nối vô hạn',
   await expect(page.locator('#player-status')).toHaveAttribute('data-error','true');
   await expect(page.locator('#player-status')).toContainText('Không tải được trình phát');
 });
+
+test('header bảo mật có mặt và CSP không chặn tài nguyên của trang',async({page,request})=>{
+  const headers=(await request.get('/')).headers();
+  expect(headers['content-security-policy']).toContain("frame-ancestors 'self'");
+  expect(headers['permissions-policy']).toContain('camera=()');
+  const blocked=[];page.on('console',entry=>{if(/Content Security Policy/i.test(entry.text()))blocked.push(entry.text());});
+  await setup(page,{playback:'hls'});
+  await page.goto('/');await expect(page.locator('.movie-card')).toHaveCount(12);
+  await page.goto('/watch/phimapi/cau-chuyen-1');
+  await expect.poll(()=>page.locator('video').evaluate(v=>v.readyState),{timeout:15000}).toBeGreaterThanOrEqual(2);
+  await page.goto('/football/watch/1001');await expect(page.locator('.watch-heading')).toBeVisible();
+  expect(blocked).toEqual([]);
+  await page.evaluate(()=>{window.__inline=false;const script=document.createElement('script');script.textContent='window.__inline=true';document.head.append(script);});
+  expect(await page.evaluate(()=>window.__inline)).toBe(false);
+});
+
+test('canonical theo từng trang, trang xem trỏ về trang phim',async({page})=>{
+  await setup(page);
+  const canonical=page.locator('link[rel="canonical"]'),origin=new URL(test.info().project.use.baseURL).origin;
+  await page.goto('/explore?type=single&page=1');await expect(canonical).toHaveAttribute('href',`${origin}/explore?type=single`);
+  await page.locator('.movie-title').first().click();await expect(canonical).toHaveAttribute('href',`${origin}/movie/phimapi/cau-chuyen-1`);
+  await page.goto('/watch/phimapi/cau-chuyen-1?server=0&episode=1');await expect(canonical).toHaveAttribute('href',`${origin}/movie/phimapi/cau-chuyen-1`);
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content',`${origin}/movie/phimapi/cau-chuyen-1`);
+  await expect(canonical).toHaveCount(1);
+});
+
+const expireCache=page=>page.evaluate(()=>new Promise((resolve,reject)=>{
+  const open=indexedDB.open('filmrathay-cache-v2');open.onerror=()=>reject(open.error);
+  open.onsuccess=()=>{const tx=open.result.transaction('responses','readwrite'),store=tx.objectStore('responses'),all=store.getAll();
+    all.onsuccess=()=>{for(const item of all.result)store.put({...item,expires:Date.now()-1000});};
+    tx.oncomplete=()=>{open.result.close();resolve(all.result.length);};tx.onerror=()=>reject(tx.error);};
+}));
+
+test('danh mục hết hạn hiện ngay từ cache rồi cập nhật ở nền, nguồn lỗi vẫn dùng được',async({page})=>{
+  await setup(page);await page.goto('/');await expect(page.locator('.movie-card')).toHaveCount(12);
+  await expect.poll(()=>page.evaluate(()=>localStorage.getItem('filmrathay.cache.ready.v1'))).toBe('1');
+  expect(await expireCache(page)).toBeGreaterThan(0);
+  let release;const held=new Promise(resolve=>release=resolve);let calls=0;
+  const list='https://phimapi.com/danh-sach/**';
+  await page.route(list,async route=>{calls++;await held;await route.fulfill({contentType:'application/json',body:JSON.stringify({items:[{...movies[0],name:'Phim Vừa Cập Nhật'},...movies.slice(1)],pagination:{currentPage:1,totalPages:1,totalItems:12}})});});
+  await page.reload();
+  await expect(page.locator('.hero h1')).toHaveText('Những Ngày Rực Rỡ');
+  release();await expect(page.locator('.hero h1')).toHaveText('Phim Vừa Cập Nhật');
+  await page.waitForTimeout(500);expect(calls).toBe(1);
+  await expireCache(page);await page.unroute(list);
+  await page.route(list,route=>{calls++;return route.fulfill({status:503,body:'{}'});});
+  await page.reload();await expect(page.locator('.hero h1')).toHaveText('Phim Vừa Cập Nhật');
+  await expect.poll(()=>calls).toBe(2);await page.waitForTimeout(500);expect(calls).toBe(2);
+  await expect(page.locator('.movie-card')).toHaveCount(12);
+});
+
+test('cache chỉ giữ 40 bản ghi mới nhất',async({page})=>{
+  await setup(page);await page.goto('/');await expect(page.locator('.movie-card')).toHaveCount(12);
+  const keys=await page.evaluate(async()=>{
+    const bridge=await import(performance.getEntriesByType('resource').find(entry=>entry.name.includes('/snippets/')&&entry.name.endsWith('/bridge.js')).name);
+    for(let i=0;i<45;i++)await bridge.cachePut(`k${i}`,'{}',1000+i);
+    return new Promise(resolve=>{const open=indexedDB.open('filmrathay-cache-v2');open.onsuccess=()=>{const all=open.result.transaction('responses').objectStore('responses').getAllKeys();all.onsuccess=()=>resolve(all.result);};});
+  });
+  expect(keys).toHaveLength(40);expect(keys).toContain('k44');expect(keys).not.toContain('k0');
+});
+
+test('API gọi từ HTML trước WASM và ứng dụng dùng lại, không gọi lần hai',async({page})=>{
+  await setup(page);const calls=[];
+  page.on('request',request=>{if(/^https:\/\/(phimapi\.com|phim\.nguonc\.com)\//.test(request.url()))calls.push(request.url());});
+  let release;const held=new Promise(resolve=>release=resolve);
+  await page.route('**/*.wasm',async route=>{await held;await route.continue();});
+  try{
+    await page.goto('/',{waitUntil:'commit'});
+    await expect.poll(()=>calls.length).toBe(1);
+  }finally{release();}
+  await expect(page.locator('.movie-card')).toHaveCount(12);expect(calls).toHaveLength(1);
+  calls.length=0;await page.goto('/movie/phimapi/cau-chuyen-1');
+  await expect(page.locator('.detail-hero h1')).toBeVisible();expect(calls).toEqual(['https://phimapi.com/phim/cau-chuyen-1']);
+  calls.length=0;await page.goto('/movie/nguonc/cau-chuyen-1');
+  await expect.poll(()=>calls.length).toBeGreaterThan(0);await page.waitForTimeout(300);
+  expect(calls).toEqual(['https://phim.nguonc.com/api/film/cau-chuyen-1']);
+});
+
+test('chạm vào phim tải trước chi tiết và chỉ gọi API một lần',async({page})=>{
+  await setup(page);await page.goto('/');await expect(page.locator('.movie-card')).toHaveCount(12);
+  const calls=[];page.on('request',request=>{if(request.url().startsWith('https://phimapi.com/phim/'))calls.push(request.url());});
+  const card=page.locator('.movie-title').nth(2);
+  await card.scrollIntoViewIfNeeded();await card.dispatchEvent('pointerdown');await expect.poll(()=>calls.length).toBe(1);
+  await card.click();await expect(page.locator('.detail-hero h1')).toHaveText('Câu Chuyện Thứ 3');
+  expect(calls).toEqual(['https://phimapi.com/phim/cau-chuyen-3']);
+});
+
+test('thư viện player và chat có hash được cache lâu dài',async({request})=>{
+  const vendors=JSON.parse(readFileSync('dist/bundle-report.json','utf8')).files.map(file=>file.file).filter(name=>/shaka-player|mqtt/.test(name));
+  expect(vendors).toHaveLength(3);
+  for(const name of vendors)expect((await request.get(name.replace('dist/','/'))).headers()['cache-control']).toContain('immutable');
+});
+
+test('chat ngoài màn hình không tải thư viện cho tới khi cuộn tới',async({page})=>{
+  await page.setViewportSize({width:390,height:300});await setup(page);
+  const calls=[];page.on('request',request=>{if(request.url().includes('mqtt.min'))calls.push(request.url());});
+  await page.goto('/watch/phimapi/cau-chuyen-1');
+  await expect.poll(()=>page.locator('video').evaluate(v=>v.readyState)).toBeGreaterThanOrEqual(2);
+  await page.waitForTimeout(3000);expect(calls).toHaveLength(0);
+  await page.locator('.chat-panel').scrollIntoViewIfNeeded();
+  await expect(page.locator('.chat-panel')).toHaveAttribute('data-connected','true');expect(calls).toHaveLength(1);
+});

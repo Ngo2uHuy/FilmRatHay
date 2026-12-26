@@ -104,6 +104,22 @@ export function startChat(root, room) {
   listen(input, 'keydown', event => { if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); form.requestSubmit(); } if (event.key === 'Escape') { picker.hidden = true; toggle.setAttribute('aria-expanded','false'); } });
   listen(form, 'submit', send);
   const observer = new ResizeObserver(trim); observer.observe(list);
-  loadMqtt().then(connect).catch(()=>{if(!disposed)status.textContent='Chat chưa tải được';});
-  return () => { disposed = true; if (frame) cancelAnimationFrame(frame); observer.disconnect(); removers.forEach(remove => remove()); clientConnection?.removeAllListeners();clientConnection?.end(true); queue.length = 0; known.clear(); };
+  // Nhường băng thông cho video: chỉ kết nối khi khung chat ở gần màn hình và video đã chạy,
+  // hoặc ngay khi người xem chạm vào chat.
+  let begun = false, delay;
+  const begin = () => {
+    if (begun || disposed) return;
+    begun = true; clearTimeout(delay); visible.disconnect();
+    loadMqtt().then(connect).catch(()=>{if(!disposed)status.textContent='Chat chưa tải được';});
+  };
+  const visible = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    visible.disconnect();
+    const video = document.querySelector('video');
+    if (video && !video.paused && video.readyState > 2) begin();
+    else { delay = setTimeout(begin, 2500); document.addEventListener('playing', begin, true); removers.push(() => document.removeEventListener('playing', begin, true)); }
+  }, { rootMargin: '200px 0px' });
+  visible.observe(root);
+  listen(root, 'pointerdown', begin); listen(root, 'focusin', begin);
+  return () => { disposed = true; clearTimeout(delay); visible.disconnect(); if (frame) cancelAnimationFrame(frame); observer.disconnect(); removers.forEach(remove => remove()); clientConnection?.removeAllListeners();clientConnection?.end(true); queue.length = 0; known.clear(); };
 }

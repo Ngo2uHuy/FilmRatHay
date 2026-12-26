@@ -65,7 +65,7 @@ Trận Aston Villa – Leeds United (2494168) có lịch 19:30 ngày 26/12/2026,
 
 Chưa test Safari/Firefox hoặc điện thoại thật; chưa có field metrics sau deploy. API/CDN/broker và nguồn iframe có thể chậm, đổi schema, chặn vùng hoặc ngừng hoạt động. Không có nguồn khớp trận sẽ báo rõ, không ghép trận khác.
 
-SEO là metadata client-side trong SPA; crawler không thực thi JavaScript có thể chỉ thấy metadata mặc định trong `index.html`. Khi deploy, thay URL tương đối trong `sitemap.xml` bằng domain HTTPS chính thức. Chặn F12 là deterrent phía client trên domain triển khai, không bảo vệ mã nguồn hay URL media; guard tự tắt trên localhost để phục vụ phát triển.
+SEO là metadata client-side trong SPA; crawler không thực thi JavaScript có thể chỉ thấy metadata mặc định trong `index.html`. Khi build, đặt `SITE_URL` để `sitemap.xml`, `robots.txt` và ảnh chia sẻ dùng domain HTTPS chính thức (Vercel tự cấp nếu không đặt). Chặn F12 là deterrent phía client trên domain triển khai, không bảo vệ mã nguồn hay URL media; guard tự tắt trên localhost để phục vụ phát triển.
 
 Sub/audio theo track nguồn, không có dịch máy hoặc tạo lồng tiếng. Không transcode codec không được browser hỗ trợ. Google yêu cầu JavaScript trong phiên khảo sát nên chưa xác minh thứ hạng top Google. CORS/HTTP 200 không xác nhận quyền phân phối nội dung; khảo sát 20 website không đồng nghĩa đã tích hợp 20 dịch vụ.
 Tối ưu cuộn đã kiểm tra trong browser suite: ảnh poster/backdrop lazy + async decode, section dưới viewport `content-visibility:auto`, catalog 24 mục/request có phân trang, Shaka/MQTT tải theo nhu cầu và ad slot dùng IntersectionObserver với root margin 300px.

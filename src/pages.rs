@@ -17,17 +17,14 @@ fn title(value: &str) {
         document.set_title(&title);
         set_head_meta(&document, "property", "og:title", &title);
         set_head_meta(&document, "name", "twitter:title", &title);
-        if let Some(window) = web_sys::window() {
-            set_head_meta(
-                &document,
-                "property",
-                "og:url",
-                &window.location().href().unwrap_or_default(),
-            );
-        }
     }
 }
-fn set_head_meta(document: &web_sys::Document, attribute: &str, key: &str, content: &str) {
+pub(crate) fn set_head_meta(
+    document: &web_sys::Document,
+    attribute: &str,
+    key: &str,
+    content: &str,
+) {
     let selector = format!("meta[{attribute}=\"{key}\"]");
     let element = document
         .query_selector(&selector)
@@ -168,9 +165,10 @@ pub fn Home() -> impl IntoView {
     title("Một thế giới, ngàn thước phim");
     let app = state();
     let provider = Memo::new(move |_| app.preferences.get().provider);
+    let updated = RwSignal::new(0u32);
     let catalog = LocalResource::new(move || {
-        let provider = provider.get();
-        api::catalog(provider, Listing::New, 1)
+        updated.track();
+        api::catalog_cached(provider.get(), Listing::New, 1, updated)
     });
     view! { <div class="home-page">{move || match catalog.get() {
         None => view! { <div class="hero hero-loading"><div class="hero-content"><p class="eyebrow">"YOUR NEXT GREAT STORY"</p><h1>"Đêm nay,"<br/>"mình xem gì?"</h1><p>"Một thế giới, ngàn thước phim. Đang tìm câu chuyện dành cho bạn…"</p></div></div><div class="page-shell"><Skeleton/></div> }.into_any(),
@@ -314,7 +312,9 @@ pub fn Explore() -> impl IntoView {
     });
     Effect::new(move |_| title(&heading.get()));
     let provider = Memo::new(move |_| app.preferences.get().provider);
+    let updated = RwSignal::new(0u32);
     let catalog = LocalResource::new(move || {
+        updated.track();
         let provider = provider.get();
         let listing = listing.get();
         let page = page.get();
@@ -322,7 +322,7 @@ pub fn Explore() -> impl IntoView {
             if let Listing::Search(keyword) = listing {
                 api::search_all(keyword, page).await
             } else {
-                api::catalog(provider, listing, page).await
+                api::catalog_cached(provider, listing, page, updated).await
             }
         }
     });
@@ -373,7 +373,7 @@ fn DetailContent(detail: MovieDetail) -> impl IntoView {
     view! {
         <div class="detail-page"><div class="detail-backdrop"><img src=movie.backdrop.clone() alt="" width="1600" height="900" fetchpriority="high" on:error=image_error/><div/></div>
             <div class="page-shell detail-content"><A href="/explore" attr:class="back-link"><Icon name="back"/>"Quay lại khám phá"</A>
-                <section class="detail-hero"><img class="detail-poster" src=movie.poster.clone() alt=movie.title.clone() width="320" height="480" on:error=image_error/><div class="detail-info"><p class="eyebrow">{movie.provider.label()}" PRESENTS"</p><h1>{movie.title.clone()}</h1><p class="detail-original">{movie.original_title.clone()}</p><div class="detail-tags"><span>{movie.year.clone()}</span>{(!movie.quality.is_empty()).then(|| view! { <span class="outline-badge">{movie.quality.clone()}</span> })}<span>{detail.duration}</span><span>{movie.episode_label.clone()}</span></div><div class="genre-tags">{detail.genres.iter().map(|tag| view! { <span>{tag.name.clone()}</span> }).collect_view()}</div><p class="detail-language"><Icon name="volume"/>{movie.language.clone()}</p><div class="button-row">{if has_episodes { view! { <A href=movie.watch_href(0, 0) attr:class="button button-primary button-large"><Icon name="play"/>"Bắt đầu xem"</A> }.into_any() } else { view! { <span class="availability-label">{if coming_soon { "Coming soon · Sắp có" } else { "Chưa có bản phát" }}</span> }.into_any() }}{trailer.clone().map(|url| view! { <TrailerButton url/> })}<button class="button button-secondary button-large" on:click=move |_| app.toggle_saved(&save_movie)>{move || if app.library.get().saved.iter().any(|m| m.key() == key) { "✓ Đã thêm vào danh sách" } else { "+ Danh sách của tôi" }}</button></div></div></section>
+                <section class="detail-hero"><img class="detail-poster" src=movie.poster.clone() alt=movie.title.clone() width="320" height="480" on:error=image_error/><div class="detail-info"><p class="eyebrow">{movie.provider.label()}" PRESENTS"</p><h1>{movie.title.clone()}</h1><p class="detail-original">{movie.original_title.clone()}</p><div class="detail-tags"><span>{movie.year.clone()}</span>{(!movie.quality.is_empty()).then(|| view! { <span class="outline-badge">{movie.quality.clone()}</span> })}<span>{detail.duration}</span><span>{movie.episode_label.clone()}</span></div><div class="genre-tags">{detail.genres.iter().map(|tag| view! { <span>{tag.name.clone()}</span> }).collect_view()}</div><p class="detail-language"><Icon name="volume"/>{movie.language.clone()}</p><div class="button-row">{if has_episodes { view! { <A href=movie.watch_href(0, 0) attr:class="button button-primary button-large"><Icon name="play"/>"Bắt đầu xem"</A> }.into_any() } else { view! { <span class="availability-label">{if coming_soon { "Coming soon · Sắp có" } else { "Chưa có bản phát" }}</span> }.into_any() }}{trailer.clone().map(|url| view! { <TrailerButton url/> })}<button class="button button-secondary button-large" on:click=move |_| app.toggle_saved(&save_movie)>{move || if app.saved_keys.with(|keys| keys.contains(&key)) { "✓ Đã thêm vào danh sách" } else { "+ Danh sách của tôi" }}</button></div></div></section>
                 <div class="detail-columns"><div><section class="detail-section"><p class="eyebrow">"THE STORY"</p><h2>"Một chút về câu chuyện"</h2><p class=move || if overview_open.get() { "overview expanded" } else { "overview" }>{if detail.overview.is_empty() { "Nguồn chưa cung cấp nội dung giới thiệu cho phim này.".into() } else { detail.overview.clone() }}</p>{(detail.overview.len() > 450).then(|| view! { <button class="text-button" on:click=move |_| overview_open.update(|v| *v = !*v)>{move || if overview_open.get() { "Thu gọn" } else { "Đọc thêm" }}</button> })}</section>
                     <section class="detail-section"><div class="section-heading"><div><p class="eyebrow">"READY WHEN YOU ARE"</p><h2>"Chọn một tập, bắt đầu thôi"</h2></div></div><div class="server-tabs">{detail.servers.iter().enumerate().map(|(index, source)| { let name = source.name.clone(); view! { <button class=move || if server.get() == index { "server-tab active" } else { "server-tab" } on:click=move |_| server.set(index)>{name}</button> } }).collect_view()}</div><div class="episode-grid">{move || servers.with_value(|sources| sources.get(server.get()).map(|source| source.episodes.iter().enumerate().filter(|(_, ep)| ep.hls.is_some() || ep.embed.is_some()).take(36).map(|(index, ep)| { let label = episode_title(&ep.name); view! { <A href=episode_movie.watch_href(server.get(), index) attr:class="episode-button">{label}</A> } }).collect_view()).into_any())}</div>{(!has_episodes).then(|| view! { <p class="muted">"Nguồn chưa cập nhật tập phim."</p> })}{has_episodes.then(|| view! { <A href=movie.watch_href(0, 0) attr:class="text-button all-episodes">"Mở trình xem và toàn bộ tập phim"<Icon name="arrow"/></A> })}</section>
                     {(!detail.casts.is_empty()).then(|| view! { <section class="detail-section"><p class="eyebrow">"THE FACES BEHIND THE STORY"</p><h2>"Những gương mặt trong phim"</h2><div class="cast-list">{detail.casts.iter().take(12).map(|name| view! { <CastCard name=name.clone()/> }).collect_view()}</div><p class="cast-credit">Ảnh hồ sơ lấy từ Wikimedia Commons khi có dữ liệu.</p></section> })}
@@ -409,17 +409,7 @@ fn NativePlayer(
     let node = NodeRef::<leptos::html::Video>::new();
     let resume = app
         .library
-        .get_untracked()
-        .history
-        .iter()
-        .find(|p| {
-            p.movie.key() == movie.key()
-                && p.server == server
-                && p.episode == episode
-                && p.percent() < 95.0
-        })
-        .map(|p| p.position)
-        .unwrap_or(0.0);
+        .with_untracked(|library| library.resume_position(&movie, server, episode, &episode_name));
     let callback = StoredValue::new_local(Closure::wrap(Box::new(
         move |position: f64, duration: f64| {
             app.library.update(|library| {
@@ -531,6 +521,18 @@ fn WatchContent(detail: MovieDetail) -> impl IntoView {
                 .cloned()
         })
     });
+    let same_episode = move |target: usize| {
+        let name = active.get_untracked().map(|episode| episode.name);
+        source_data
+            .with_value(|servers| {
+                servers
+                    .get(target)?
+                    .episodes
+                    .iter()
+                    .position(|episode| Some(&episode.name) == name.as_ref())
+            })
+            .unwrap_or(0)
+    };
     let use_embed = RwSignal::new(false);
     let embedded =
         Memo::new(move |_| use_embed.get() || active.get().is_some_and(|e| e.hls.is_none()));
@@ -563,7 +565,7 @@ fn WatchContent(detail: MovieDetail) -> impl IntoView {
                 view! { <NativePlayer movie=player_movie.clone() source=current.hls.unwrap_or_default() server=current_server episode=current_episode episode_name=current.name subtitles=subtitles.clone() on_error=fallback/> }.into_any()
             }
         }/></div><div class="watch-toolbar"><div class="player-mode"><button class=move || if !embedded.get() { "active" } else { "" } disabled=move || active.get().is_none_or(|e| e.hls.is_none()) on:click=move |_| use_embed.set(false)>"Player trực tiếp"</button><button class=move || if embedded.get() { "active" } else { "" } disabled=move || active.get().is_none_or(|e| e.embed.is_none()) on:click=move |_| use_embed.set(true)>"Player nhúng"</button></div>{move || source_data.with_value(|sources| sources.get(server.get()).and_then(|s| (episode.get() + 1 < s.episodes.len()).then(|| view! { <A href=next_movie.watch_href(server.get(), episode.get()+1) attr:id="next-episode" attr:class="text-button">"Tập tiếp theo"<Icon name="arrow"/></A> })))}</div><div class="watch-hint"><Icon name="info"/><p>"Nếu phim tải lâu, hãy thử player nhúng hoặc chọn server khác. Chất lượng và phụ đề hiển thị theo những gì nguồn cung cấp."</p></div></div>
-            <div class="watch-sidebar"><crate::chat::ChatBox room=format!("movie:{}:{}", detail.movie.provider.key(), detail.movie.slug)/><aside class="episode-panel"><div class="episode-panel-heading"><h2>"Danh sách tập"</h2><span>{move || source_data.with_value(|v| v.get(server.get()).map(|s| s.episodes.len()).unwrap_or(0))}" tập"</span></div><label class="watch-server-label">"Nguồn phát"<select aria-label="Chọn server" prop:value=move || server.get().to_string() on:change=move |event| { let index = event_target_value(&event).parse::<usize>().unwrap_or(0); group.set(0); use_embed.set(false); navigate(&source_movie.watch_href(index, 0), Default::default()); }>{detail.servers.iter().enumerate().map(|(index, server)| view! { <option value=index.to_string()>{server.name.clone()}</option> }).collect_view()}</select></label>
+            <div class="watch-sidebar"><crate::chat::ChatBox room=format!("movie:{}:{}", detail.movie.provider.key(), detail.movie.slug)/><aside class="episode-panel"><div class="episode-panel-heading"><h2>"Danh sách tập"</h2><span>{move || source_data.with_value(|v| v.get(server.get()).map(|s| s.episodes.len()).unwrap_or(0))}" tập"</span></div><label class="watch-server-label">"Nguồn phát"<select aria-label="Chọn server" prop:value=move || server.get().to_string() on:change=move |event| { let index = event_target_value(&event).parse::<usize>().unwrap_or(0); let target = same_episode(index); group.set(target / 100); use_embed.set(false); state::dispose_player(); navigate(&source_movie.watch_href(index, target), Default::default()); }>{detail.servers.iter().enumerate().map(|(index, server)| view! { <option value=index.to_string()>{server.name.clone()}</option> }).collect_view()}</select></label>
                 <input class="episode-search" aria-label="Tìm tập phim" placeholder="Tìm số hoặc tên tập…" prop:value=move || episode_search.get() on:input=move |event| episode_search.set(event_target_value(&event))/>
                 <div class="episode-groups">{move || source_data.with_value(|v| v.get(server.get()).map(|s| (0..s.episodes.len().div_ceil(100)).map(|index| view! { <button class=move || if group.get() == index { "active" } else { "" } on:click=move |_| group.set(index)>{format!("{}–{}", index*100+1, ((index+1)*100).min(s.episodes.len()))}</button> }).collect_view()))}</div>
                 <div class="episode-grid watch-episodes">{move || { let filter = episode_search.get().to_lowercase(); source_data.with_value(|v| v.get(server.get()).map(|s| s.episodes.iter().enumerate().filter(|(index, ep)| if filter.is_empty() { *index / 100 == group.get() } else { ep.name.to_lowercase().contains(&filter) }).take(100).map(|(index, ep)| { let label = episode_title(&ep.name); view! { <A href=episode_movie.watch_href(server.get(), index) attr:class={if episode.get() == index { "episode-button active" } else { "episode-button" }} attr:aria-current={if episode.get() == index { "true" } else { "false" }}>{label}</A> } }).collect_view())) }}</div>

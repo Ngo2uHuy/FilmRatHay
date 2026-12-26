@@ -91,6 +91,8 @@ Upload `dist/` lên static hosting HTTPS, cấu hình fallback các URL trang v�
 
 Preview đặt `immutable` chỉ cho tên file JS/CSS/WASM có hash; HTML, module tên cố định (`bridge.js`, `assets/player.js`, `ads-config.js`…) dùng `no-cache` để tránh giữ code cũ. `robots.txt`/`sitemap.xml` có MIME text/XML đúng.
 
+Đặt biến môi trường `SITE_URL` (ví dụ `https://ten-mien-cua-ban`) khi build để `sitemap.xml`, `robots.txt` và ảnh chia sẻ dùng URL tuyệt đối. Trên Vercel, nếu không đặt thì build dùng tên miền production do Vercel cấp. CSP được tạo lúc build trong `scripts/trunk.mjs`; các header còn lại nằm trong `vercel.json`, hosting khác cần tự cấu hình tương đương.
+
 Domain triển khai cần được API và nguồn media chấp nhận CORS. Không đặt API secret, cookie dịch vụ hoặc credential trong frontend. Kiểm tra điều kiện tích hợp nội dung trước khi phát hành.
 
 Chi tiết: [PLAN.md](PLAN.md), [khảo sát nguồn](docs/SOURCE_SURVEY.md), [kết quả kiểm chứng](docs/VALIDATION.md).

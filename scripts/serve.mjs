@@ -3,7 +3,9 @@ import { readFile, stat } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
 
 const root = resolve('dist');
-const mime = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.wasm': 'application/wasm', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8' };
+// Dùng chung luật header với bản deploy để preview và test phản ánh đúng production.
+const rules = JSON.parse(await readFile('vercel.json', 'utf8')).headers.map(rule => ({ pattern: new RegExp(`^${rule.source}$`), headers: rule.headers }));
+const mime = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.wasm': 'application/wasm', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8' };
 createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost');
@@ -20,8 +22,8 @@ createServer(async (req, res) => {
       try { if ((await stat(target + suffix)).isFile()) { encoded = target + suffix; encoding = name; break; } } catch { /* Uncompressed fallback. */ }
     }
     const body = await readFile(encoded);
-    const immutable = /-[a-f0-9]{16}(?:_bg)?\.(?:wasm|js|css)$/.test(target);
-    const headers = { 'Content-Type': mime[extname(target)] ?? 'application/octet-stream', 'Cache-Control': immutable ? 'public, max-age=31536000, immutable' : 'no-cache', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'Vary': 'Accept-Encoding' };
+    const headers = { 'Content-Type': mime[extname(target)] ?? 'application/octet-stream', 'Cache-Control': 'no-cache', 'Vary': 'Accept-Encoding' };
+    for (const rule of rules) if (rule.pattern.test(url.pathname)) for (const { key, value } of rule.headers) headers[key] = value;
     if (encoding) headers['Content-Encoding'] = encoding;
     res.writeHead(200, headers);
     res.end(body);

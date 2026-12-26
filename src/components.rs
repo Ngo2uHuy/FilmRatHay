@@ -47,6 +47,48 @@ pub fn Brand() -> impl IntoView {
     view! { <A href="/" attr:class="brand" attr:aria-label="FilmRatHay — Trang chủ">"film"<span>"rất"</span>"hay"<i>"."</i></A> }
 }
 
+/// Trang xem trùng nội dung với trang phim, và `page=1` trùng với trang không có tham số.
+fn canonical_path(path: &str, search: &str) -> String {
+    if let Some(movie) = path.strip_prefix("/watch/") {
+        return format!("/movie/{movie}");
+    }
+    let query = search
+        .trim_start_matches('?')
+        .split('&')
+        .filter(|pair| !pair.is_empty() && *pair != "page=1")
+        .collect::<Vec<_>>()
+        .join("&");
+    if query.is_empty() {
+        path.to_string()
+    } else {
+        format!("{path}?{query}")
+    }
+}
+
+fn set_page_url(path: &str) {
+    let Some(window) = web_sys::window() else {
+        return;
+    };
+    let (Some(document), Ok(origin)) = (window.document(), window.location().origin()) else {
+        return;
+    };
+    let url = format!("{origin}{path}");
+    crate::pages::set_head_meta(&document, "property", "og:url", &url);
+    let link = document
+        .query_selector("link[rel=\"canonical\"]")
+        .ok()
+        .flatten()
+        .or_else(|| {
+            let link = document.create_element("link").ok()?;
+            link.set_attribute("rel", "canonical").ok()?;
+            document.head()?.append_child(&link).ok()?;
+            Some(link)
+        });
+    if let Some(link) = link {
+        let _ = link.set_attribute("href", &url);
+    }
+}
+
 #[component]
 pub fn Header() -> impl IntoView {
     let app = state();
@@ -77,6 +119,12 @@ pub fn Header() -> impl IntoView {
         if location.pathname.get() == "/search" {
             search.set(query.read().get("q").unwrap_or_default());
         }
+    });
+    Effect::new(move |_| {
+        set_page_url(&canonical_path(
+            &location.pathname.get(),
+            &location.search.get(),
+        ));
     });
     let navigate = use_navigate();
     view! {
@@ -144,7 +192,7 @@ pub fn MovieCard(movie: Movie) -> impl IntoView {
     let app = state();
     let key = movie.key();
     let saved_movie = movie.clone();
-    let saved_key = movie.key();
+    let saved = Memo::new(move |_| app.saved_keys.with(|keys| keys.contains(&key)));
     let href = movie.href();
     let label = if movie.episode_label.eq_ignore_ascii_case("trailer") {
         "Coming soon"
@@ -162,8 +210,8 @@ pub fn MovieCard(movie: Movie) -> impl IntoView {
                     <span class="language-badge">{label}</span>
                     {(!movie.quality.is_empty()).then(|| view! { <span class="quality-badge">{movie.quality}</span> })}
                 </A>
-                <button class="save-button" aria-label=move || if app.library.get().saved.iter().any(|m| m.key() == key) { "Bỏ lưu phim" } else { "Lưu phim" } on:click=move |_| app.toggle_saved(&saved_movie)>
-                    {move || if app.library.get().saved.iter().any(|m| m.key() == saved_key) { view! { <Icon name="check"/> }.into_any() } else { view! { <Icon name="plus"/> }.into_any() }}
+                <button class="save-button" aria-label=move || if saved.get() { "Bỏ lưu phim" } else { "Lưu phim" } on:click=move |_| app.toggle_saved(&saved_movie)>
+                    {move || if saved.get() { view! { <Icon name="check"/> }.into_any() } else { view! { <Icon name="plus"/> }.into_any() }}
                 </button>
             </div>
             <A href=href attr:class="movie-title">{movie.title}</A>
@@ -242,4 +290,25 @@ pub fn Mascot() -> impl IntoView {
     let app = state();
     let open = RwSignal::new(false);
     view! { <Show when=move || app.preferences.get().mascot><div class="mascot"><Show when=move || open.get()><div class="mascot-bubble"><strong>"Chào bạn, mình là Raty."</strong><p>"Tắt đèn một chút, để câu chuyện sáng lên."</p><button on:click=move |_| { app.settings_open.set(true); open.set(false); }>"Tùy chỉnh trải nghiệm"<Icon name="arrow"/></button></div></Show><button class="mascot-button" aria-label="Lời nhắn từ Raty" aria-expanded=move || open.get().to_string() on:click=move |_| open.update(|value| *value = !*value)><svg viewBox="0 0 64 64" width="46" height="46" fill="none" aria-hidden="true"><circle cx="17" cy="22" r="10" fill="#b9ada2"/><circle cx="47" cy="22" r="10" fill="#b9ada2"/><circle cx="17" cy="22" r="6" fill="#dfbfb5"/><circle cx="47" cy="22" r="6" fill="#dfbfb5"/><path d="M12 35c0-15 9-22 20-22s20 7 20 22c0 14-9 23-20 23S12 49 12 35Z" fill="#ddd2c5"/><path d="m18 14 28-4 2 10-28 4Z" fill="#28282e"/><path d="m20 14 5-1 5 9-5 1Zm12-2 5-1 5 9-5 1Z" fill="#f4b164"/><ellipse cx="25" cy="35" rx="2.1" ry="3.2" fill="#25242b"/><ellipse cx="40" cy="35" rx="2.1" ry="3.2" fill="#25242b"/><path d="m28 43 4 4 4-4Z" fill="#b97670"/><path d="M13 40 5 38m8 6-9 1m47-5 8-2m-8 6 9 1" stroke="#b9ada2" stroke-width="1.5" stroke-linecap="round"/></svg><span class="mascot-indicator"/></button></div></Show> }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn canonical_merges_watch_pages_and_first_page() {
+        assert_eq!(
+            canonical_path("/watch/phimapi/a", "server=1&episode=2"),
+            "/movie/phimapi/a"
+        );
+        assert_eq!(
+            canonical_path("/explore", "type=single&page=1"),
+            "/explore?type=single"
+        );
+        assert_eq!(
+            canonical_path("/explore", "?type=single&page=2"),
+            "/explore?type=single&page=2"
+        );
+        assert_eq!(canonical_path("/", ""), "/");
+    }
 }

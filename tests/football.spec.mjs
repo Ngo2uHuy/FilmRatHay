@@ -44,6 +44,7 @@ test('feed đến muộn không làm mất phòng chat đang xem', async ({ page
   const held=new Promise(resolve=>{release=resolve;});
   await page.route('https://rockyvideo.st/api/**',async route=>{await held;await route.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:'{"events":[]}'});});
   await page.goto('/football/watch/1001');
+  await page.locator('.chat-panel').scrollIntoViewIfNeeded();
   await expect(page.locator('.chat-panel')).toHaveAttribute('data-connected','true');
   await page.getByRole('textbox',{name:'Tên trong phòng chat'}).fill('Giữ tên của tôi');
   await page.getByRole('button',{name:'PPV · SD'}).click();
